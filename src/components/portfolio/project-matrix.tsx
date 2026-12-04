@@ -1,285 +1,155 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import * as THREE from "three";
-import gsap from "gsap";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { useRouter, usePathname } from "next/navigation"; // Added usePathname
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { exhibition, projects } from "./exhibits/scene";
+import styles from "./project-matrix.module.css";
 
-interface ProjectMatrixProps {
-  onLoaded?: () => void;
-}
-
-export function ProjectMatrix({ onLoaded }: ProjectMatrixProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const scene = useRef<ReturnType<typeof exhibition> | null>(null);
+  const keyboardSlide = useRef(false);
+  const loaded = useRef(onLoaded);
+  loaded.current = onLoaded;
   const router = useRouter();
-  const pathname = usePathname(); // Listen to URL changes
-  const isNavigating = useRef(false);
-  
+  const pathname = usePathname();
+  const [fallback, setFallback] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [index, setIndex] = useState(0);
 
-  // 1. The Route Watcher: Triggers reset when returning to the homepage
   useEffect(() => {
-    if (pathname === "/") {
-      window.dispatchEvent(new Event("reset-matrix"));
+    if (fallback) return;
+    let done = false;
+    const ready = () => {
+      if (!done) loaded.current?.();
+      done = true;
+    };
+    const fail = () => {
+      setFallback(true);
+      ready();
+    };
+    try {
+      scene.current = exhibition(
+        host.current!,
+        ready,
+        fail,
+        setActive,
+        setIndex,
+        (i) => router.push("/projects/" + projects[i].id, { scroll: false }),
+      );
+    } catch (error) {
+      console.warn("Using archive links", error);
+      fail();
     }
+    return () => {
+      scene.current?.dispose();
+      scene.current = null;
+    };
+  }, [router, fallback]);
+
+  useEffect(() => {
+    scene.current?.route(pathname === "/");
   }, [pathname]);
 
-  // 2. The Main WebGL Scene
   useEffect(() => {
-    if (!containerRef.current || containerRef.current.clientWidth === 0) return;
+    if (keyboardSlide.current) {
+      keyboardSlide.current = false;
+      host.current?.parentElement
+        ?.querySelector<HTMLAnchorElement>('a[data-current="true"]')
+        ?.focus({ preventScroll: true });
+    }
+  }, [index]);
 
-    const container = containerRef.current;
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-
-    const isMobile = width < 768;
-    const scale = isMobile ? 0.45 : 1; // Shrinks the 3D objects by more than half on phones
-    const focusZ = isMobile ? 600 : 300; // Pulls the image closer to the camera on mobile when clicked
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 5000);
-    camera.position.z = 900;
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance"
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    const mainGroup = new THREE.Group();
-    scene.fog = new THREE.Fog("#050505", 1600, 4200);
-    scene.add(mainGroup);
-
-    const manager = new THREE.LoadingManager();
-    
-    manager.onLoad = () => {
-      // This fires the exact millisecond all textures are downloaded and ready
-      if (onLoaded) {
-        onLoaded();
-      }
-    };
-
-    const textureLoader = new THREE.TextureLoader(manager);
-    const shardGeom = new THREE.PlaneGeometry(600 * scale, 850 * scale);
-    const shardGroups: { group: THREE.Group, mesh: THREE.Mesh, origZ: number }[] = [];
-
-    PlaceHolderImages.forEach((img, i) => {
-      const texture = textureLoader.load(img.imageUrl);
-      
-      texture.colorSpace = THREE.SRGBColorSpace; 
-      texture.generateMipmaps = false;
-      texture.minFilter = THREE.LinearFilter;
-      texture.magFilter = THREE.LinearFilter;
-      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-      const material = new THREE.MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        opacity: 0,
-        side: THREE.DoubleSide,
-        toneMapped: false,
-        color: new THREE.Color(0x8f8f8f),
-      });
-
-      const mesh = new THREE.Mesh(shardGeom, material);
-      const wrapperGroup = new THREE.Group();
-      
-      const radius = 2500 * scale;
-      const spread = Math.PI * 0.25;
-      const angle = (i / (PlaceHolderImages.length - 1)) * spread - (spread / 2);
-
-      const posX = Math.sin(angle) * radius;
-      const posY = (Math.random() - 0.5) * 150 * scale;
-      const posZ = Math.cos(angle) * radius - radius;
-
-      wrapperGroup.position.set(posX, posY, posZ);
-      wrapperGroup.rotation.y = -angle;
-
-      mesh.userData = { id: img.id, index: i };
-
-      wrapperGroup.add(mesh);
-      mainGroup.add(wrapperGroup);
-      shardGroups.push({ group: wrapperGroup, mesh: mesh, origZ: posZ });
-
-      gsap.to(material, {
-        opacity: 1,
-        duration: 2,
-        delay: i * 0.1,
-        ease: "power2.out"
-      });
-    });
-
-    const mouse = new THREE.Vector2(-1000, -1000);
-    const raycaster = new THREE.Raycaster();
-    let hoveredMesh: THREE.Mesh | null = null;
-
-    const onMouseMove = (e: MouseEvent) => {
-      if (isNavigating.current) return;
-      const rect = container.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    };
-
-    const onClick = () => {
-      if (hoveredMesh && !isNavigating.current) {
-        isNavigating.current = true;
-        const id = hoveredMesh.userData.id;
-
-        // Fade out other meshes
-        shardGroups.forEach(({ mesh }) => {
-          if (mesh !== hoveredMesh) {
-            gsap.to(mesh.material, { opacity: 0, duration: 0.4, ease: "power2.out" });
-          }
-        });
-
-        // Detach from wrapper and attach directly to the scene so it can fly directly to the camera
-        scene.attach(hoveredMesh);
-
-        gsap.to(hoveredMesh.position, {
-          x: 0,
-          y: 0,
-          z: focusZ,
-          duration: 0.8,
-          ease: "expo.inOut"
-        });
-
-        gsap.to(hoveredMesh.rotation, {
-          x: 0,
-          y: 0,
-          z: 0,
-          duration: 0.8,
-          ease: "expo.inOut"
-        });
-
-        setTimeout(() => {
-          router.push(`/projects/${id}`);
-        }, 850); 
-      }
-    };
-
-    // --- NEW: THE RESET LOGIC ---
-    const handleReset = () => {
-      if (!isNavigating.current) return;
-      
-      // Unlock interactions
-      isNavigating.current = false;
-
-      if (hoveredMesh) {
-        const index = hoveredMesh.userData.index;
-        const originalWrapper = shardGroups[index].group;
-        
-        // Re-attach to the original wrapper group (keeps it mathematically accurate)
-        originalWrapper.attach(hoveredMesh);
-
-        // Animate it back to its local zero position inside the wrapper
-        gsap.to(hoveredMesh.position, { x: 0, y: 0, z: 0, duration: 0.8, ease: "expo.inOut" });
-        gsap.to(hoveredMesh.rotation, { x: 0, y: 0, z: 0, duration: 0.8, ease: "expo.inOut" });
-      }
-
-      // Restore opacity for all shards
-      shardGroups.forEach(({ mesh }) => {
-        gsap.to(mesh.material, { opacity: 1, duration: 0.8, delay: 0.2, ease: "power2.out" });
-      });
-
-      hoveredMesh = null;
-    };
-
-    // Listen for the custom reset event from React
-    window.addEventListener("reset-matrix", handleReset);
-    // ----------------------------
-
-    window.addEventListener("mousemove", onMouseMove);
-    container.addEventListener("click", onClick);
-
-    let frameId: number;
-    const animate = () => {
-      frameId = requestAnimationFrame(animate);
-
-      if (!isNavigating.current) {
-        raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(shardGroups.map(sg => sg.mesh));
-        const currentHover = intersects.length > 0 ? (intersects[0].object as THREE.Mesh) : null;
-
-        if (currentHover !== hoveredMesh) {
-          if (hoveredMesh) {
-            gsap.to(hoveredMesh.position, { z: 0, duration: 0.5, ease: "power2.out", overwrite: "auto" });
-            gsap.to(hoveredMesh.rotation, { x: 0, y: 0, duration: 0.5, ease: "power2.out", overwrite: "auto" });
-            gsap.to(hoveredMesh.material, { opacity: currentHover ? 0.3 : 1, duration: 0.5, overwrite: "auto" });
-          }
-
-          if (currentHover) {
-            gsap.to(currentHover.position, { z: focusZ, duration: 0.5, ease: "power2.out", overwrite: "auto" });
-            const parentRotY = currentHover.parent?.rotation.y || 0;
-            gsap.to(currentHover.rotation, {
-              x: mouse.y * 0.1,
-              y: -parentRotY,
-              duration: 0.5,
-              ease: "power2.out",
-              overwrite: "auto"
-            });
-            gsap.to(currentHover.material, { opacity: 1, duration: 0.3, overwrite: "auto" });
-
-            shardGroups.forEach(({ mesh }) => {
-              if (mesh !== currentHover) gsap.to(mesh.material, { opacity: 0.3, duration: 0.5, overwrite: "auto" });
-            });
-          }
-          hoveredMesh = currentHover;
-        } else if (hoveredMesh) {
-          gsap.to(hoveredMesh.rotation, {
-            x: mouse.y * 0.1,
-            y: -(hoveredMesh.parent?.rotation.y || 0) + (mouse.x * 0.1),
-            duration: 0.5,
-            ease: "power2.out",
-            overwrite: "auto"
-          });
+  return (
+    <div
+      className={styles.stage}
+      aria-label="Project exhibition"
+      role="region"
+      inert={pathname !== "/"}
+      onKeyDown={(e) => {
+        if (fallback || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const dir = e.key === "ArrowLeft" ? -1 : 1;
+        if (e.currentTarget.hasAttribute("data-carousel")) {
+          if (!projects[index + dir]) return;
+          keyboardSlide.current = true;
+          scene.current?.choose(index + dir);
+        } else {
+          const links = e.currentTarget.querySelectorAll("a");
+          links[(active + dir + links.length) % links.length].focus();
         }
-      }
-
-      const time = Date.now() * 0.001;
-      shardGroups.forEach(({ group }, i) => {
-        group.position.y += Math.sin(time + i) * 0.2;
-      });
-      renderer.toneMappingExposure = 0.72;
-
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    const onResize = () => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      container.removeEventListener("click", onClick);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("reset-matrix", handleReset); // Cleanup listener
-      cancelAnimationFrame(frameId);
-      gsap.killTweensOf(shardGroups.map(sg => sg.mesh.position));
-      gsap.killTweensOf(shardGroups.map(sg => sg.mesh.rotation));
-      gsap.killTweensOf(shardGroups.map(sg => sg.mesh.material));
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-          if (object.material.map) object.material.map.dispose();
-          object.material.dispose();
-        }
-      });
-      shardGeom.dispose();
-      renderer.dispose();
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, [router]);
-
-  return <div ref={containerRef} className="w-full h-full cursor-none bg-transparent" />;
+      }}
+    >
+      <div
+        ref={host}
+        aria-hidden="true"
+        className="absolute inset-0 touch-pan-y cursor-none"
+      />
+      <nav
+        aria-label="Projects"
+        className={fallback ? styles.fallback : styles.links}
+        aria-live="polite"
+      >
+        {projects.map((p, i) => (
+          <Link
+            key={p.id}
+            href={"/projects/" + p.id}
+            scroll={false}
+            prefetch={false}
+            className={styles.project}
+            style={{ left: fallback ? undefined : p.center * 100 + "%" }}
+            data-current={index === i}
+            data-active={active === i}
+            onFocus={(e) => {
+              if (e.target.matches(":focus-visible")) scene.current?.focus(i);
+            }}
+            onBlur={() => scene.current?.focus(-1)}
+            onMouseEnter={() => scene.current?.focus(i)}
+            onMouseLeave={() => scene.current?.focus(-1)}
+            onClick={(e) => {
+              if (
+                !scene.current ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.shiftKey ||
+                e.altKey
+              )
+                return;
+              e.preventDefault();
+              scene.current.open(i);
+            }}
+          >
+            <span className="flex items-center gap-2 font-headline font-bold uppercase tracking-tighter">
+              {p.name}
+              <ArrowUpRight size={17} />
+            </span>
+            <span className="font-code uppercase">{p.category}</span>
+          </Link>
+        ))}
+        {!fallback && (
+          <div className={styles.controls}>
+            <button
+              aria-label="Previous project"
+              disabled={!index}
+              onClick={() => scene.current?.choose(index - 1)}
+            >
+              <ArrowLeft />
+            </button>
+            <span className="font-code text-[10px] tracking-widest">
+              0{index + 1} / 04
+            </span>
+            <button
+              aria-label="Next project"
+              disabled={index === projects.length - 1}
+              onClick={() => scene.current?.choose(index + 1)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
+        )}
+      </nav>
+    </div>
+  );
 }

@@ -5,6 +5,15 @@ import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export default function Footer() {
+  // Spline requires WebGL2. Keep the page and archive links usable without it.
+  const [supportsSpline, setSupportsSpline] = useState(false);
+  useEffect(() => {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    setSupportsSpline(true);
+  }, []);
+
   // Simple local time clock
   const [time, setTime] = useState("");
 
@@ -43,13 +52,13 @@ export default function Footer() {
           On desktop (md:), it snaps back to 100% width and centers.
         */}
         <div className="absolute top-0 bottom-0 right-0 w-[175%] max-w-none md:w-full md:left-0 md:right-auto transition-all duration-700">
-          <Spline 
+          {supportsSpline && <Spline
             scene="https://prod.spline.design/5Eug6y2wrJm0kPBo/scene.splinecode" 
             className="absolute inset-0 w-full h-full"
             onLoad={(spline) => {
               (window as any).spline = spline;
             }}
-          />
+          />}
         </div>
 
         <div className="absolute bottom-0 right-0 w-[150px] h-[50px] bg-[#050505] z-10 pointer-events-none" />

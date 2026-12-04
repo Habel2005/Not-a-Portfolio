@@ -176,7 +176,7 @@ export function SectionHUD() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1 items-end text-right">
+        <div className={`flex flex-col gap-1 items-end text-right ${activeSection.id === "01" ? "max-xl:hidden" : ""}`}>
           <div className="text-[10px] font-code text-primary tracking-widest uppercase transition-colors duration-500">
             <span className="opacity-40">{activeSection.id} / </span>
             <span>{activeSection.label}</span>

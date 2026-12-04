@@ -1,0 +1,98 @@
+.stage {
+  position: relative;
+  height: 100%;
+  color: white;
+  background: radial-gradient(
+    ellipse 63% 40% at 47% 49%,
+    #222327,
+    #101012 57%,
+    transparent
+  );
+}
+.links {
+  position: absolute;
+  inset: 80% 0 auto;
+}
+.project {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  padding: 10px;
+  line-height: 1.15;
+  font-size: clamp(17px, 1.65vw, 32px);
+}
+.project span + span {
+  font-size: clamp(8px, 0.67vw, 12px);
+  letter-spacing: 0.16em;
+  margin-top: 8px;
+  color: #aaa;
+}
+.project svg {
+  color: #888;
+}
+.project[data-active="true"] svg,
+.project:hover svg,
+.project:focus-visible svg {
+  color: #d2ff00;
+}
+.project:focus-visible,
+.controls button:focus-visible {
+  outline: 1px solid #d2ff00;
+}
+.controls {
+  display: none;
+}
+.stage[data-carousel] .links {
+  top: 76%;
+}
+.stage[data-carousel] .links .project {
+  left: 50% !important;
+  font-size: 24px;
+}
+.stage[data-carousel] .links .project[data-current="false"] {
+  display: none;
+}
+.stage[data-carousel] .controls {
+  display: flex;
+  width: min(88%, 420px);
+  margin: 0 auto;
+  justify-content: space-between;
+  align-items: center;
+}
+.controls button {
+  padding: 14px;
+}
+.controls button:disabled {
+  opacity: 0.25;
+}
+.controls span {
+  transform: translateY(65px);
+  color: #aaa;
+}
+.fallback {
+  position: absolute;
+  inset: 22% 10% 8%;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  overflow: auto;
+}
+.fallback .project {
+  position: relative;
+  transform: none;
+  align-items: start;
+}
+@media (max-height: 540px) {
+  .controls span {
+    display: none;
+  }
+  .stage[data-carousel] .links .project {
+    font-size: 18px;
+  }
+  .links {
+    top: 78%;
+  }
+}
