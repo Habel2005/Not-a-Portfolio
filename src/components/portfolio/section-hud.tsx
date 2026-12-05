@@ -63,7 +63,7 @@ export function SectionHUD() {
     // have finished mounting and creating their massive Pin Spacers, 
     // THEN we calculate the trigger positions.
     // ==========================================
-    const timer = setTimeout(() => {
+    const timer = setTimeout(() => ctx.add(() => {
       SECTIONS.forEach((section) => {
         const targetElement = document.querySelector(section.trigger);
         if (targetElement) {
@@ -93,7 +93,7 @@ export function SectionHUD() {
 
       // Force GSAP to recalculate all DOM measurements now that everything is loaded
       ScrollTrigger.refresh();
-    }, 500);
+    }), 500);
 
     return () => {
       clearTimeout(timer);
@@ -176,7 +176,7 @@ export function SectionHUD() {
           </div>
         </div>
 
-        <div className={`flex flex-col gap-1 items-end text-right ${activeSection.id === "01" ? "max-xl:hidden" : ""}`}>
+        <div className={`flex flex-col gap-1 items-end text-right ${activeSection.id === "01" ? "max-xl:hidden" : activeSection.id === "00" ? "max-lg:hidden" : ""}`}>
           <div className="text-[10px] font-code text-primary tracking-widest uppercase transition-colors duration-500">
             <span className="opacity-40">{activeSection.id} / </span>
             <span>{activeSection.label}</span>

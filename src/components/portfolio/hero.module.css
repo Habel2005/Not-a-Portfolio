@@ -1,0 +1,220 @@
+.hero {
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: #f9f8f5;
+  color: #050505;
+}
+.composition {
+  position: relative;
+  margin-bottom: 4vh;
+}
+.title {
+  display: flex;
+  flex-direction: column;
+  font-size: min(20vw, 25vh);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.79;
+  letter-spacing: -0.05em;
+  user-select: none;
+}
+.line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.05em;
+  white-space: nowrap;
+}
+.line > span {
+  display: inline-block;
+  vertical-align: top;
+}
+.design {
+  align-self: flex-end;
+  margin-right: 13vw;
+  color: var(--ink);
+  position: relative;
+  z-index: 1;
+}
+.cross {
+  display: inline-block;
+  font-size: 0.9em;
+  line-height: 0.7;
+  margin-left: 0.12em;
+  transform: rotate(45deg);
+  vertical-align: top;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.code {
+  margin-top: -0.11em;
+  padding-left: 0.2em;
+  font-size: 0.76em;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.glyphs {
+  position: relative;
+  color: transparent;
+  -webkit-text-stroke: 1px #10110d;
+}
+.aperture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.aperture video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: url(#hero-code);
+  background: var(--ink);
+}
+.meta {
+  position: absolute;
+  inset: auto 3rem 3rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.toggle {
+  border-radius: 50%;
+  border: 1px solid;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  transition: background 0.25s;
+}
+.toggle:hover,
+.toggle[aria-expanded="true"],
+.toast {
+  background: var(--ink);
+}
+.panel {
+  position: absolute;
+  z-index: 5;
+  bottom: 6.7rem;
+  right: 3rem;
+  width: min(320px, calc(100% - 3rem));
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  background: #faf9f5;
+  border: 1px solid #1b1b1a;
+  box-shadow: 0 12px 40px #17180014;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  max-height: calc(100% - 8rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.panel input:not([type="range"], [type="color"]),
+.panel textarea {
+  display: block;
+  width: 100%;
+  padding: 6px 0;
+  border-bottom: 1px solid #aaa;
+  background: none;
+  font-size: 14px;
+  letter-spacing: normal;
+  resize: none;
+}
+.panel input {
+  accent-color: #222;
+}
+.panel input[type="color"] {
+  width: 48px;
+  height: 28px;
+  background: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.panel button {
+  min-height: 36px;
+  text-transform: uppercase;
+}
+.toast {
+  position: absolute;
+  left: 10%;
+  top: 18%;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font: 12px monospace;
+  z-index: 2;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .design:hover .cross {
+    transform: rotate(0);
+  }
+}
+@media (max-width: 1023px) {
+  .title {
+    font-size: min(20vw, 22vh);
+    text-align: center;
+  }
+  .design {
+    align-self: center;
+    margin: 0;
+  }
+  .code {
+    text-align: left;
+    font-size: 1em;
+    margin-top: -0.08em;
+  }
+  .meta {
+    inset: auto 1.5rem 2rem;
+  }
+  .panel {
+    right: 1.5rem;
+    bottom: 5.7rem;
+  }
+}
+@media (max-height: 580px) {
+  .title {
+    font-size: min(18vw, 21vh);
+  }
+  .meta {
+    bottom: 1rem;
+  }
+  .meta p {
+    max-width: 55%;
+    font-size: 9px;
+  }
+  .composition {
+    margin-bottom: 3rem;
+  }
+  .panel {
+    bottom: 4.4rem;
+    max-height: calc(100% - 5.4rem);
+  }
+}
+
+.hero[data-editing="true"] .line,
+.hero[data-editing="true"] .meta p {
+  cursor: pointer;
+}
+@media (max-width: 420px) {
+  .panel input:not([type="range"], [type="color"]),
+  .panel textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 767px) and (min-height: 580px) {
+  .hero[data-editing="true"] .composition {
+    position: absolute;
+    inset: 4svh 1.5rem auto;
+  }
+  .hero[data-editing="true"] .title {
+    font-size: min(19vw, 10svh);
+  }
+  .panel {
+    max-height: calc(65svh - 6rem);
+    gap: 8px;
+    padding: 14px;
+  }
+}

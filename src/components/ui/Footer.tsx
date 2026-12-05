@@ -1,17 +1,25 @@
 "use client";
 
-import Spline from '@splinetool/react-spline';
+import dynamic from 'next/dynamic';
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+
+const FooterScene = dynamic(() => import('./FooterScene'), {ssr:false});
 
 export default function Footer() {
-  // Spline requires WebGL2. Keep the page and archive links usable without it.
-  const [supportsSpline, setSupportsSpline] = useState(false);
+  const footer = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
   useEffect(() => {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    if (!gl) return;
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    setSupportsSpline(true);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const gl = document.createElement("canvas").getContext("webgl2");
+      if (!gl) return;
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      setNear(true);
+    }, {rootMargin:"450px"});
+    observer.observe(footer.current!);
+    return () => observer.disconnect();
   }, []);
 
   // Simple local time clock
@@ -30,7 +38,7 @@ export default function Footer() {
     const clockInterval = setInterval(updateTime, 1000);
 
     // iOS Dial interval (Swaps every 2.5 seconds)
-    const dialInterval = setInterval(() => {
+    const dialInterval = matchMedia("(prefers-reduced-motion: reduce)").matches ? undefined : setInterval(() => {
       setEmailIndex((prev) => (prev + 1) % emailPrefixes.length);
     }, 2500); 
 
@@ -41,24 +49,14 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer id="footer" className="relative w-full h-[80vh] md:h-screen bg-[#050505] overflow-hidden flex flex-col justify-end">
+    <footer ref={footer} id="footer" className="relative w-full h-[80vh] md:h-screen bg-[#050505] overflow-hidden flex flex-col justify-end">
       
       {/* 1. The Interactive 3D Background */}
       <div className="absolute inset-0 z-0 opacity-80 pointer-events-auto overflow-hidden">
         
-        {/* MOBILE FIX WRAPPER (NO SCALING):
-          On mobile, we make the canvas 175% the width of the screen and pin it flush to the right edge.
-          This pulls the right side of your Spline scene (the cube) perfectly into view at its normal, crisp size.
-          On desktop (md:), it snaps back to 100% width and centers.
-        */}
-        <div className="absolute top-0 bottom-0 right-0 w-[175%] max-w-none md:w-full md:left-0 md:right-auto transition-all duration-700">
-          {supportsSpline && <Spline
-            scene="https://prod.spline.design/5Eug6y2wrJm0kPBo/scene.splinecode" 
-            className="absolute inset-0 w-full h-full"
-            onLoad={(spline) => {
-              (window as any).spline = spline;
-            }}
-          />}
+        {/* Keep the cube centered as the scene crops on narrow screens. */}
+        <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[175%] max-w-none md:w-[94%]">
+          {near && <FooterScene />}
         </div>
 
         <div className="absolute bottom-0 right-0 w-[150px] h-[50px] bg-[#050505] z-10 pointer-events-none" />
@@ -79,7 +77,8 @@ export default function Footer() {
 
           {/* Column 2: Direct Email (Inline Slot Machine) */}
           <div className="col-span-1 md:col-span-4 flex items-center md:justify-center">
-            <a 
+            <a
+              aria-label={`Email ${emailPrefixes[emailIndex]}@notaportfolio.me`}
               href={`mailto:${emailPrefixes[emailIndex]}@notaportfolio.me`} 
               className="group inline-flex items-center text-[14px] md:text-[16px] font-body border-b border-white/20 hover:border-primary pb-1 transition-colors cursor-pointer"
             >

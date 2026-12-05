@@ -99,36 +99,32 @@ export function StudioNarrative() {
       // ==========================================
       // ANIMATION 3: The Velocity Pendulum Physics
       // ==========================================
-      let angle = 0;
-      let angularVelocity = 0;
-
-      const gravity = 0.12;
-      const damping = 0.97;
-
-      gsap.ticker.add(() => {
-        const force = -Math.sin(angle * Math.PI / 180) * gravity;
-
-        angularVelocity += force;
-        angularVelocity *= damping;
-
-        angle += angularVelocity;
-
-        gsap.set(".card-swing", {
-          rotation: angle
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const rotate = gsap.quickSetter(sectionRef.current!.querySelector(".card-swing"), "rotation", "deg");
+        let angle = 0;
+        let velocity = 0;
+        const tick = (_time: number, delta: number) => {
+          const step = Math.min(delta / (1000 / 60), 3);
+          velocity -= Math.sin(angle * Math.PI / 180) * 0.12 * step;
+          velocity *= Math.pow(0.97, step);
+          angle += velocity * step;
+          rotate(angle);
+        };
+        const stop = () => gsap.ticker.remove(tick);
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          onToggle(self) {
+            if (self.isActive) gsap.ticker.add(tick);
+            else stop();
+          },
+          onUpdate(self) {
+            const elapsed = Math.min(gsap.ticker.deltaRatio(), 3);
+            velocity += gsap.utils.clamp(-4, 4, self.getVelocity() * 0.00015) * elapsed;
+          }
         });
+        return stop;
       });
-
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-
-        onUpdate(self) {
-          angularVelocity += gsap.utils.clamp(
-            -4,
-            4,
-            self.getVelocity() * 0.00015
-          );
-        }
-      });
+      return () => mm.revert();
 
     }, sectionRef);
     return () => ctx.revert();
@@ -208,7 +204,7 @@ export function StudioNarrative() {
 
         // subtle terminal refresh flash
         .fromTo(
-          ".terminal-window",
+          terminalRef.current,
           {
             filter: "brightness(1.2)"
           },

@@ -42,3 +42,6 @@ yarn-error.log*
 .modified
 apphosting.yaml
 # Note: Keep the folder if you want to track the videos, or ignore if they are huge.
+
+#Agents
+.agents/

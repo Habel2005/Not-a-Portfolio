@@ -1,0 +1,38 @@
+export const projects = [
+  {
+    id: "zero",
+    name: "Zero Studio",
+    category: "WebGL & Shaders",
+    center: 0.19,
+    yaw: 0.61,
+    roll: 0.025,
+    width: 4.36,
+  },
+  {
+    id: "kolo",
+    name: "Kolo",
+    category: "Native Android",
+    center: 0.418,
+    yaw: -0.32,
+    roll: -0.083,
+    width: 1.6,
+  },
+  {
+    id: "zentry",
+    name: "Zentry AI",
+    category: "Local AI Telephony",
+    center: 0.617,
+    yaw: 0.32,
+    roll: -0.17,
+    width: 3.25,
+  },
+  {
+    id: "learnquest",
+    name: "LearnQuest",
+    category: "Mobile Learning",
+    center: 0.822,
+    yaw: -0.67,
+    roll: 0.09,
+    width: 1.6,
+  },
+];

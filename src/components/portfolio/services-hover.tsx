@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { useRouter } from "next/navigation";
@@ -33,23 +33,24 @@ export function ServicesHover() {
   const previewRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const onMouseMove = (e: React.MouseEvent) => {
-    // Only run GSAP if it's a desktop device (avoids mobile touch bugs)
-    if (!previewRef.current || window.innerWidth < 768) return;
-    
-    gsap.to(previewRef.current, {
-      x: e.clientX,
-      y: e.clientY,
-      duration: 0.8,
-      ease: "power3.out",
+  const move = useRef<(x: number, y: number) => void>(null);
+  useEffect(() => {
+    const media = gsap.matchMedia();
+    media.add("(min-width: 768px)", () => {
+      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.8;
+      const x = gsap.quickTo(previewRef.current, "x", { duration, ease: "power3.out" });
+      const y = gsap.quickTo(previewRef.current, "y", { duration, ease: "power3.out" });
+      move.current = (left, top) => { x(left); y(top); };
+      return () => { move.current = null; };
     });
-  };
+    return () => media.revert();
+  }, []);
 
   return (
     <section
       // Added min-h-[100svh] and flex to perfectly center the content and fill the whole screen on mobile
       className="min-h-[100svh] flex flex-col justify-center py-20 md:pt-32 md:pb-8 bg-foreground text-background relative overflow-hidden"
-      onMouseMove={onMouseMove}
+      onMouseMove={e => move.current?.(e.clientX, e.clientY)}
     >
       <div className="px-6 md:px-8 max-w-7xl mx-auto w-full relative z-10">
         {/* Adjusted bottom margin for mobile */}

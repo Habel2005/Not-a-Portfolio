@@ -4,50 +4,80 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { exhibition, projects } from "./exhibits/scene";
+import type { exhibition } from "./exhibits/scene";
+import { projects } from "./exhibits/projects";
 import styles from "./project-matrix.module.css";
 
 export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
+  const loaded = useRef(onLoaded);
+  loaded.current = onLoaded;
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof exhibition> | null>(null);
   const keyboardSlide = useRef(false);
-  const loaded = useRef(onLoaded);
-  loaded.current = onLoaded;
   const router = useRouter();
   const pathname = usePathname();
+  const [started, setStarted] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [active, setActive] = useState(-1);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (fallback) return;
+    // The pinned archive initially touches the viewport at its bottom edge.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio > 0) {
+          setStarted(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.001 },
+    );
+    observer.observe(host.current!);
+    const prepare = () => setStarted(true);
+    const region = host.current!.parentElement!;
+    region.addEventListener("focusin", prepare);
+    return () => {
+      observer.disconnect();
+      region.removeEventListener("focusin", prepare);
+    };
+  }, []);
+
+  const currentPath = useRef(pathname);
+  currentPath.current = pathname;
+  useEffect(() => {
+    if (!started || fallback) return;
+    let cancelled = false;
     let done = false;
     const ready = () => {
-      if (!done) loaded.current?.();
+      if (!cancelled && !done) loaded.current?.();
       done = true;
     };
     const fail = () => {
-      setFallback(true);
-      ready();
+      if (!cancelled) {
+        setFallback(true);
+        ready();
+      }
     };
-    try {
-      scene.current = exhibition(
-        host.current!,
-        ready,
-        fail,
-        setActive,
-        setIndex,
-        (i) => router.push("/projects/" + projects[i].id, { scroll: false }),
-      );
-    } catch (error) {
-      console.warn("Using archive links", error);
-      fail();
-    }
+    import("./exhibits/scene")
+      .then(({ exhibition }) => {
+        if (cancelled) return;
+        scene.current = exhibition(
+          host.current!,
+          ready,
+          fail,
+          setActive,
+          setIndex,
+          (i) => router.push("/projects/" + projects[i].id, { scroll: false }),
+        );
+        scene.current.route(currentPath.current === "/");
+      })
+      .catch(fail);
     return () => {
+      cancelled = true;
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [router, fallback]);
+  }, [router, fallback, started]);
 
   useEffect(() => {
     scene.current?.route(pathname === "/");
