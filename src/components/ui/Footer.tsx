@@ -13,9 +13,6 @@ export default function Footer() {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const gl = document.createElement("canvas").getContext("webgl2");
-      if (!gl) return;
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
       setNear(true);
     }, {rootMargin:"450px"});
     observer.observe(footer.current!);
@@ -51,16 +48,8 @@ export default function Footer() {
   return (
     <footer ref={footer} id="footer" className="relative w-full h-[80vh] md:h-screen bg-[#050505] overflow-hidden flex flex-col justify-end">
       
-      {/* 1. The Interactive 3D Background */}
-      <div className="absolute inset-0 z-0 opacity-80 pointer-events-auto overflow-hidden">
-        
-        {/* Keep the cube centered as the scene crops on narrow screens. */}
-        <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[175%] max-w-none md:w-[94%]">
-          {near && <FooterScene />}
-        </div>
-
-        <div className="absolute bottom-0 right-0 w-[150px] h-[50px] bg-[#050505] z-10 pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#050505_100%)] pointer-events-none" />
+      <div aria-hidden="true" className="relative w-full flex-1 min-h-0 grid place-items-center">
+        {near && <FooterScene />}
       </div>
 
       {/* 2. The Foreground UI Layer */}
