@@ -104,7 +104,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main ref={mainRef} className="relative">
+    <main id="portfolio-home" ref={mainRef} className="relative">
       {/* PURE CSS LOADER - INSTANT BOOT */}
 
       {isBooting && (

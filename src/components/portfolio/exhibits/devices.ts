@@ -96,12 +96,15 @@ export function phone(loader: T.TextureLoader, learn: boolean): Exhibit {
   group.userData.maps = screens;
   return {
     group,
-    update(time) {
+    update(time, _pointer, _gain, approach) {
       const phase = (time + (learn ? 1.7 : 0)) / 5;
       const index = Math.floor(phase);
-      layers[0].map = screens[index % 3];
-      layers[1].map = screens[(index + 1) % 3];
-      layers[1].opacity = T.MathUtils.smoothstep(phase - index, 0.85, 1);
+      const fade = T.MathUtils.smoothstep(phase - index, 0.85, 1);
+      const next = screens[(index + 1) % 3];
+      // Resolve the carousel onto the first gallery screen before the DOM takes over.
+      layers[0].map = approach && fade > .5 ? next : screens[index % 3];
+      layers[1].map = approach ? screens[learn ? 1 : 0] : next;
+      layers[1].opacity = approach ? T.MathUtils.smoothstep(approach, 0, .72) : fade;
       layers[1].visible = layers[1].opacity > 0;
     },
   };

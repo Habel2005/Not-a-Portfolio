@@ -1,3 +1,4 @@
+import { NavigationProvider } from "@/components/navigation";
 import type { Metadata } from 'next';
 import './globals.css';
 import { Analytics } from '@vercel/analytics/next';
@@ -32,8 +33,10 @@ export default function RootLayout({
       </head>
       <body className="font-body">
         <div className="grain-overlay" />
-        {children}
-        {modal}
+        <NavigationProvider>
+          {children}
+          {modal}
+        </NavigationProvider>
         <Analytics />
         <SpeedInsights/>
       </body>

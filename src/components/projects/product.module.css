@@ -1,0 +1,77 @@
+.intro {
+  min-height: 100svh;
+  padding: 80px 7vw 32px;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  align-items: center;
+  overflow: hidden;
+  --tone: 178 39 65;
+  background: radial-gradient(ellipse 34% 62% at 71% 48%, rgb(var(--tone) / .24), transparent);
+}
+.intro[data-product="learnquest"] { --tone: 143 80 185; }
+.intro[data-product="zentry"] { --tone: 75 111 168; }
+.intro[data-product="zero"] {
+  grid-template-columns: 34% 66%;
+  padding-inline: 5vw;
+  --tone: 168 64 34;
+}
+.copy h1 { font-size: min(7vw, 15vh); line-height: .91; }
+.intro[data-product="kolo"] h1 { font-size: min(12vw, 20vh); }
+.intro[data-product="zero"] h1 { font-size: min(8vw, 16vh); }
+.copy p {
+  font-size: clamp(18px, 1.65vw, 30px);
+  line-height: 1.33;
+  letter-spacing: -.035em;
+  max-width: min(30ch, 90%);
+  margin: 28px 0;
+  opacity: .78;
+}
+.links, .links a, .controls, .controls button, .devices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.links { justify-content: flex-start; gap: 24px; flex-wrap: wrap; }
+.links a {
+  border-bottom: 1px solid currentColor;
+  padding-block: 9px;
+  gap: 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.links a:hover, .controls button:hover { color: #94b800; }
+.website { display: block; box-shadow: 0 28px 80px #0004; outline: 1px solid #8885; }
+.website img { width: 100%; }
+.gallery { justify-self: center; }
+.devices { height: min(73svh, 67vw, 900px); width: fit-content; margin: auto; }
+.devices img { height: 100%; width: auto; max-width: none; border-radius: 8% / 4%; }
+.intro[data-product="zentry"] .devices { height: min(63svh, 40vw, 800px); gap: 1vw; }
+.intro[data-product="learnquest"] .devices img { border-radius: 12% / 6%; }
+.devices .companion { height: 85%; transform: translateY(6%); }
+.controls { gap: 22px; margin-top: 12px; }
+.controls button { width: 44px; height: 44px; }
+.controls span { font-size: 11px; letter-spacing: .14em; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .intro, .intro[data-product="zero"] {
+    grid-template-columns: 100%;
+    padding: 72px 6vw 16px;
+    gap: 20px;
+    align-content: space-evenly;
+    background-position: center bottom;
+  }
+  .intro .copy h1, .intro[data-product] .copy h1 { font-size: min(14.5vw, 9svh); }
+  .copy p { font-size: clamp(16px, 2.2svh, 21px); margin: 14px 0 6px; max-width: 36ch; }
+  .devices { height: min(54svh, calc(100svh - 335px)); min-height: 215px; }
+  .intro[data-product="zentry"] .devices { height: min(76vw, 48svh); gap: 2vw; }
+  .controls { margin-top: 4px; }
+  .intro[data-product="zero"] { align-content: center; gap: 6svh; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .intro, .intro[data-product="zero"] { padding: 60px 5vw 8px; }
+  .copy p { font-size: 14px; margin: 12px 0; }
+  .links { gap: 10px; }
+  .links a { font-size: 9px; gap: 4px; }
+  .devices { height: 60svh; }
+  .controls { margin-top: 0; }
+}

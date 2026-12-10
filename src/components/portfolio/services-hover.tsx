@@ -3,7 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useNavigation } from "@/components/navigation";
 
 const repositoryIndex = [
   {
@@ -31,7 +32,7 @@ export function ServicesHover() {
   const [isHovered, setIsHovered] = useState(false);
 
   const previewRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+  const { open } = useNavigation();
 
   const move = useRef<(x: number, y: number) => void>(null);
   useEffect(() => {
@@ -60,9 +61,18 @@ export function ServicesHover() {
 
         <div className="w-full">
           {repositoryIndex.map((item) => (
-            <div
+            <Link
               key={item.id}
-              onClick={() => router.push(item.route, { scroll: false })}
+              data-source
+              href={item.route}
+              scroll={false}
+              prefetch
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();
+                setIsHovered(false);
+                open(item.route, event.currentTarget);
+              }}
               // Adjusted vertical padding for mobile items
               className="group relative border-b border-background/10 py-8 md:py-20 flex items-center cursor-pointer md:hover:pl-12 transition-all duration-700 ease-in-out"
               onMouseEnter={() => {
@@ -77,7 +87,7 @@ export function ServicesHover() {
 
                 <div className="flex items-center justify-between md:justify-start gap-6 md:gap-8 w-full md:w-auto">
                   {/* Scaled text for mobile so it doesn't awkwardly break lines */}
-                  <h3 className="text-4xl sm:text-5xl md:text-9xl font-headline font-bold uppercase tracking-tighter group-hover:text-primary transition-all duration-500">
+                  <h3 data-label className="text-4xl sm:text-5xl md:text-9xl font-headline font-bold uppercase tracking-tighter group-hover:text-primary transition-all duration-500">
                     {item.title}
                   </h3>
 
@@ -87,7 +97,7 @@ export function ServicesHover() {
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

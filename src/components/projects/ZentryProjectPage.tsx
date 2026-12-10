@@ -1,14 +1,13 @@
 "use client";
 
+import { ProductIntro } from "./ProductIntro";
+
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReturn } from "@/components/navigation";
 import { useRouter } from "next/navigation";
-import {
-  X, Github, ChevronRight, ChevronLeft, Terminal, Cpu, Database,
-  Sun, Moon, ArrowRight, ShieldCheck, Smartphone, Phone, AudioWaveform, RadioReceiver,
-  Server
-} from "lucide-react";
+import { X, Database, Sun, Moon, ArrowRight, ShieldCheck, Smartphone, Phone, AudioWaveform, RadioReceiver } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -69,10 +68,9 @@ export default function ZentryProjectPage() {
   const mainRef = useRef<HTMLElement>(null);
   const archRef = useRef<HTMLElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
+  const goBack = useReturn();
   const router = useRouter();
 
-  const [activeIndex, setActiveIndex] = useState(1);
-  const totalScreens = 18;
   const [activeNode, setActiveNode] = useState<number | null>(null);
   const [activeMetric, setActiveMetric] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
@@ -111,13 +109,6 @@ export default function ZentryProjectPage() {
     if (!scrollerElement) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".zentry-reveal", {
-        y: 40,
-        opacity: 0,
-        duration: 1.2,
-        stagger: 0.1,
-        ease: "power3.out",
-      });
 
       const panels = gsap.utils.toArray('.zentry-panel');
       const horizontalScroll = gsap.to(panels, {
@@ -189,48 +180,24 @@ export default function ZentryProjectPage() {
         }
       );
 
-      gsap.to(".hardware-frame", {
-        y: -40,
-        scrollTrigger: {
-          trigger: ".hardware-frame",
-          scroller: scrollerElement, // LOCKED TO COMPONENT
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1
-        }
-      });
-
-      // Force recalculation after paint
-      setTimeout(() => ScrollTrigger.refresh(), 200);
-
     }, mainRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Exit cleanup
-  useEffect(() => {
-    return () => {
-      gsap.to("body", { backgroundColor: "#050505", color: "#ffffff", duration: 0.5, ease: "power2.out" });
-    };
-  }, []);
-
-  const handleNext = () => setActiveIndex((prev) => (prev === 18 ? 1 : prev + 1));
-  const handlePrev = () => setActiveIndex((prev) => (prev === 1 ? 18 : prev - 1));
-
   return (
     <div className={isDark ? "dark" : ""}>
 
       {/* THE FIX: Navigation is outside main, with pointer-events-none to prevent blocking scroll */}
-      <nav className="fixed top-0 left-0 w-full p-8 md:p-12 lg:px-16 flex justify-between items-center z-[100] mix-blend-difference text-white pointer-events-none">
-        <button onClick={() => router.back()} className="pointer-events-auto flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] hover:text-primary transition-colors group">
+      <nav className="fixed top-0 left-0 w-full px-6 py-4 md:px-12 md:py-6 flex justify-between items-center z-[100] mix-blend-difference text-white pointer-events-none">
+        <button onClick={() => goBack()} className="pointer-events-auto flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] hover:text-primary transition-colors group">
           <X className="w-4 h-4 group-hover:rotate-90 transition-transform duration-500" />
-          <span>TERMINATE_SESSION</span>
+          <span>Back</span>
         </button>
 
         <div className="pointer-events-auto flex items-center gap-12">
-          <div className="text-[10px] font-code opacity-40 uppercase tracking-[0.5em] hidden md:block">VER: v2.0.1</div>
-          <button onClick={() => setIsDark(!isDark)} className="flex items-center justify-center w-8 h-8 rounded-full border border-white/20 hover:border-primary hover:text-primary transition-colors">
+
+          <button aria-label="Toggle theme" onClick={() => setIsDark(!isDark)} className="flex items-center justify-center w-8 h-8 rounded-full border border-white/20 hover:border-primary hover:text-primary transition-colors">
             {isDark ? <Sun size={14} /> : <Moon size={14} />}
           </button>
         </div>
@@ -239,46 +206,10 @@ export default function ZentryProjectPage() {
       {/* THE FIX: h-screen overflow-y-auto makes THIS the scroller, completely decoupling it from the window */}
       <main ref={mainRef} className="bg-[#f4f4f0] dark:bg-[#050505] text-[#050505] dark:text-[#ffffff] h-screen w-full overflow-y-auto overflow-x-hidden font-body selection:bg-primary selection:text-black transition-colors duration-700">
 
-        {/* 01. Hero Header */}
-        <section className="pt-48 pb-24 px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto flex flex-col justify-center min-h-[90vh]">
-          <div className="zentry-reveal flex items-center gap-3 mb-12 text-primary">
-            <Terminal size={14} />
-            <span className="text-[10px] font-code tracking-[0.4em] uppercase">Flagship Infrastructure</span>
-          </div>
-
-          <h1 className="zentry-reveal text-[13vw] font-headline font-bold uppercase tracking-tighter leading-[0.8] mb-20">
-            Zentry<br />
-            <span className="text-[11vw] italic font-light text-black/20 dark:text-white/20">Telephony.</span>
-          </h1>
-
-          <div className="zentry-reveal grid grid-cols-1 md:grid-cols-12 gap-16 border-t border-black/10 dark:border-white/10 pt-16">
-            <div className="md:col-span-8 lg:col-span-7">
-              <h3 className="text-[10px] font-code opacity-40 uppercase tracking-[0.3em] mb-8">[01] SYSTEM_CORE</h3>
-              <p className="text-2xl md:text-4xl font-light leading-[1.2] tracking-tight mb-12 max-w-3xl">
-                A highly-optimized conversational AI agent executing entirely on local hardware. The user interacts through a simple phone call. The intelligence handles the rest.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-8 sm:gap-12">
-                <a href="https://github.com/Habel2005/Zentry/tree/new" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] group pointer-events-auto">
-                  <Server size={18} className="group-hover:text-primary transition-colors" />
-                  <span className="border-b border-black/20 dark:border-white/20 pb-1 group-hover:border-primary transition-colors">Python Backend</span>
-                </a>
-                <a href="https://github.com/Habel2005/zentry_app" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] group pointer-events-auto">
-                  <Smartphone size={18} className="group-hover:text-primary transition-colors" />
-                  <span className="border-b border-black/20 dark:border-white/20 pb-1 group-hover:border-primary transition-colors">Admin App</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="md:col-span-4 lg:col-start-9 flex flex-wrap content-start gap-3 mt-8 md:mt-0">
-              {['RTX 3080 Ti', 'Twilio Gateway', 'Phi-4 Mini', 'Faster-Whisper', 'ChromaDB', 'Piper TTS'].map((tag) => (
-                <span key={tag} className="px-5 py-2 border border-black/10 dark:border-white/10 rounded-full text-[9px] font-code uppercase tracking-[0.2em] text-black/60 dark:text-white/60 hover:border-black dark:hover:border-white transition-colors cursor-default">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
+        <ProductIntro id="zentry" />
+        <p className="mx-auto max-w-screen-2xl border-t border-current/10 px-6 py-8 md:px-16 font-code text-xs leading-6 tracking-wide opacity-60">
+          {['RTX 3080 Ti', 'Twilio Gateway', 'Phi-4 Mini', 'Faster-Whisper', 'ChromaDB', 'Piper TTS'].join("  ·  ")}
+        </p>
 
         {/* 02. Interactive Pipeline */}
         <section ref={archRef} className="relative w-full h-screen overflow-hidden border-y border-black/10 dark:border-white/10">
@@ -379,9 +310,9 @@ export default function ZentryProjectPage() {
         </section>
 
         {/* 03. Admin Frontend */}
-        <section className="py-48 px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto w-full">
+        <section className="py-24 px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-24 items-center">
-            <div className="lg:col-span-7 flex flex-col gap-16 order-2 lg:order-1">
+            <div className="lg:col-span-12 grid lg:grid-cols-2 gap-16">
               <div>
                 <div className="flex items-center gap-6 mb-12">
                   <div className="w-12 h-px bg-primary/40"></div>
@@ -421,31 +352,6 @@ export default function ZentryProjectPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col items-center relative device-container order-1 lg:order-2">
-              <div className="relative flex items-center justify-center group w-full hardware-frame">
-                <button onClick={handlePrev} className="absolute left-0 md:-left-12 lg:-left-20 z-30 p-8 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-all text-black/20 dark:text-white/20 hover:text-black dark:hover:text-white bg-white/50 dark:bg-transparent backdrop-blur-sm md:backdrop-blur-none pointer-events-auto">
-                  <ChevronLeft size={56} strokeWidth={0.5} />
-                </button>
-                <div className="relative z-20">
-                  <div className="w-[320px] h-[640px] md:w-[380px] md:h-[720px] border-[12px] border-[#e2e2e2] dark:border-[#111111] rounded-[56px] shadow-[0_40px_120px_rgba(0,0,0,0.15)] dark:shadow-[0_40px_120px_rgba(0,0,0,0.9)] bg-white dark:bg-black overflow-hidden relative flex items-center justify-center ring-1 ring-black/10 dark:ring-white/10 transition-colors duration-700">
-                    <div className="w-full h-full relative overflow-hidden bg-black/5 dark:bg-white/5">
-                      <img key={activeIndex} src={`/projects/zentry/${activeIndex}.png`} alt={`Zentry Dashboard ${activeIndex}`} className="w-full h-full object-cover animate-fade-in" />
-                    </div>
-                  </div>
-                  <div className="absolute -bottom-16 left-1/2 -translate-x-1/2 w-[90%] h-16 bg-primary/5 dark:bg-primary/10 blur-3xl -z-10" />
-                </div>
-                <button onClick={handleNext} className="absolute right-0 md:-right-12 lg:-right-20 z-30 p-8 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-all text-black/20 dark:text-white/20 hover:text-black dark:hover:text-white bg-white/50 dark:bg-transparent backdrop-blur-sm md:backdrop-blur-none pointer-events-auto">
-                  <ChevronRight size={56} strokeWidth={0.5} />
-                </button>
-              </div>
-              <div className="flex items-center gap-10 mt-20 font-code text-[11px] tracking-[0.6em] opacity-40">
-                <span>{String(activeIndex).padStart(2, '0')}</span>
-                <div className="w-32 h-px bg-black/20 dark:bg-white/20 relative">
-                  <div className="absolute top-0 left-0 h-full bg-primary transition-all duration-700 ease-out" style={{ width: `${(activeIndex / totalScreens) * 100}%` }} />
-                </div>
-                <span>{String(totalScreens).padStart(2, '0')}</span>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -455,6 +361,8 @@ export default function ZentryProjectPage() {
             ENGINEERED BY HABEL • ZENTRY
           </div>
           <button
+            onPointerEnter={() => router.prefetch("/projects/kolo")}
+            onFocus={() => router.prefetch("/projects/kolo")}
             onClick={() => router.push("/projects/kolo", { scroll: false })}
             className="text-3xl md:text-[4vw] font-headline font-bold uppercase tracking-tighter hover:opacity-50 transition-opacity flex items-center gap-6 group relative"
           >

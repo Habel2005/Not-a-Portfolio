@@ -1,13 +1,13 @@
 "use client";
 
+import { ProductIntro } from "./ProductIntro";
+
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReturn } from "@/components/navigation";
 import { useRouter } from "next/navigation";
-import { 
-  X, Github, Monitor, Layers, Code2, Globe, Sparkles, Cpu, Sun, Moon, ArrowLeft, 
-  ArrowRight
-} from "lucide-react";
+import { X, Layers, Code2, Sparkles, Cpu, Sun, Moon, ArrowRight } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -15,20 +15,11 @@ if (typeof window !== "undefined") {
 
 export default function ZeroStudioPage() {
   const mainRef = useRef<HTMLElement>(null);
+  const goBack = useReturn();
   const router = useRouter();
 
   // State for theme toggle (Defaults to true/dark for the WebGL aesthetic)
   const [isDark, setIsDark] = useState(true);
-
-  useEffect(() => {
-    // Smoothly animate the body background when theme changes
-    gsap.to("body", { 
-      backgroundColor: isDark ? "#050505" : "#f4f4f0", 
-      color: isDark ? "#ffffff" : "#050505",
-      duration: 0.8,
-      ease: "power2.inOut"
-    });
-  }, [isDark]);
 
   useEffect(() => {
     // Force GSAP to listen to the Modal Overlay for scroll logic
@@ -37,13 +28,6 @@ export default function ZeroStudioPage() {
 
     const ctx = gsap.context(() => {
       // Hero Reveal
-      gsap.from(".zero-reveal", {
-        y: 40,
-        opacity: 0,
-        duration: 1.2,
-        stagger: 0.1,
-        ease: "power3.out",
-      });
 
       // Marquee animation
       gsap.to(".marquee-inner", {
@@ -75,21 +59,10 @@ export default function ZeroStudioPage() {
         }
       );
       
-      // Force GSAP to recalculate heights now that everything has mounted
-      setTimeout(() => {
-        ScrollTrigger.refresh();
-      }, 100);
 
     }, mainRef);
 
     return () => ctx.revert();
-  }, []);
-
-  // CRITICAL: Cleanup hook to restore Matrix background on exit
-  useEffect(() => {
-    return () => {
-      gsap.to("body", { backgroundColor: "#050505", color: "#ffffff", duration: 0.5, ease: "power2.out" });
-    };
   }, []);
 
   return (
@@ -99,20 +72,17 @@ export default function ZeroStudioPage() {
         This prevents GSAP's transformations on <main> from breaking position: fixed.
         Added pointer-events handling so it hovers without blocking clicks.
       */}
-      <nav className="fixed top-0 left-0 w-full p-8 md:p-12 lg:px-16 flex justify-between items-center z-[100] mix-blend-difference text-white pointer-events-none">
+      <nav className="fixed top-0 left-0 w-full px-6 py-4 md:px-12 md:py-6 flex justify-between items-center z-[100] mix-blend-difference text-white pointer-events-none">
         <button 
-          onClick={() => router.back()}
+          onClick={() => goBack()}
           className="pointer-events-auto flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] hover:text-primary transition-colors group"
         >
           <X className="w-4 h-4 group-hover:rotate-90 transition-transform duration-500" /> 
-          <span>TERMINATE_SESSION</span>
+          <span>Back</span>
         </button>
         
         <div className="pointer-events-auto flex items-center gap-12">
-          <div className="text-[10px] font-code opacity-40 uppercase tracking-[0.5em] hidden md:block">
-            VER: v1.0.0
-          </div>
-          
+
           <button 
             onClick={() => setIsDark(!isDark)}
             className="flex items-center justify-center w-8 h-8 rounded-full border border-white/20 hover:border-primary hover:text-primary transition-colors"
@@ -126,47 +96,10 @@ export default function ZeroStudioPage() {
       {/* The isolated scrolling container */}
       <main ref={mainRef} className="bg-[#f4f4f0] dark:bg-[#050505] text-[#050505] dark:text-[#ffffff] h-screen w-full overflow-y-auto overflow-x-hidden font-body selection:bg-primary selection:text-black transition-colors duration-700">
         
-        {/* 01. Hero Header */}
-        <section className="pt-48 pb-24 px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto flex flex-col justify-center min-h-[90vh]">
-          <div className="zero-reveal flex items-center gap-3 mb-12 text-primary">
-            <Monitor size={14} />
-            <span className="text-[10px] font-code tracking-[0.4em] uppercase">Creative Development / Shaders</span>
-          </div>
-          
-          <h1 className="zero-reveal text-[13vw] font-headline font-bold uppercase tracking-tighter leading-[0.8] mb-20">
-            Zero<br/>
-            <span className="text-[11vw] italic font-light text-black/10 dark:text-white/10" style={{ WebkitTextStroke: isDark ? '2px rgba(255,255,255,0.1)' : '2px rgba(0,0,0,0.1)' }}>Studio.</span>
-          </h1>
-
-          <div className="zero-reveal grid grid-cols-1 md:grid-cols-12 gap-16 border-t border-black/10 dark:border-white/10 pt-16">
-            <div className="md:col-span-8 lg:col-span-7">
-              <h3 className="text-[10px] font-code opacity-40 uppercase tracking-[0.3em] mb-8">[01] ARCHITECTURE_OVERVIEW</h3>
-              <p className="text-2xl md:text-4xl font-light leading-[1.2] tracking-tight mb-12">
-                A production-grade, Awwwards-level creative studio landing page. Engineered as a single raw file - no build steps, no frameworks. Just pure mathematics, GLSL shaders, and DOM manipulation.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-8 sm:gap-12">
-                <a href="https://github.com/Habel2005/zero-digital-creative-studio" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] group pointer-events-auto">
-                  <Github size={18} className="group-hover:text-primary transition-colors" />
-                  <span className="border-b border-black/20 dark:border-white/20 pb-1 group-hover:border-primary transition-colors">View_Source</span>
-                </a>
-                
-                <a href="https://habel2005.github.io/zero-digital-creative-studio/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-4 text-[10px] font-code uppercase tracking-[0.3em] group text-primary pointer-events-auto">
-                  <Globe size={18} />
-                  <span className="border-b border-primary/50 pb-1 group-hover:border-primary transition-colors">Launch_Live_Deployment</span>
-                </a>
-              </div>
-            </div>
-            
-            <div className="md:col-span-4 lg:col-start-9 flex flex-wrap content-start gap-3 mt-8 md:mt-0">
-              {['Three.js', 'WebGL', 'GLSL Shaders', 'GSAP', 'Vanilla HTML/JS', 'Math'].map((tag) => (
-                 <span key={tag} className="px-5 py-2 border border-black/10 dark:border-white/10 rounded-full text-[9px] font-code uppercase tracking-[0.2em] text-black/60 dark:text-white/60 hover:border-black dark:hover:border-white transition-colors cursor-default">
-                   {tag}
-                 </span>
-              ))}
-            </div>
-          </div>
-        </section>
+        <ProductIntro id="zero" />
+        <p className="mx-auto max-w-screen-2xl border-t border-current/10 px-6 py-8 md:px-16 font-code text-xs leading-6 tracking-wide opacity-60">
+          {['Three.js', 'WebGL', 'GLSL Shaders', 'GSAP', 'Vanilla HTML/JS', 'Math'].join("  ·  ")}
+        </p>
 
         {/* 02. The Engine Room */}
         <section className="py-24 px-8 md:px-16 lg:px-24 max-w-screen-2xl mx-auto w-full border-t border-black/10 dark:border-white/10">
@@ -254,6 +187,8 @@ export default function ZeroStudioPage() {
           </div>
           
           <button 
+            onPointerEnter={() => router.prefetch("/projects/zentry")}
+            onFocus={() => router.prefetch("/projects/zentry")}
             onClick={() => router.push("/projects/zentry", { scroll: false })}
             className="text-3xl md:text-[4vw] font-headline font-bold uppercase tracking-tighter hover:opacity-50 transition-opacity flex items-center gap-6 group relative"
           >

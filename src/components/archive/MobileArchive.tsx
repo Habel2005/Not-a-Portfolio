@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
+import { useRef, useState } from "react";
 import { X, ArrowUpRight, Github, Smartphone } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useReturn } from "@/components/navigation";
 
 const mobileProjects = [
     {
@@ -74,35 +73,10 @@ const mobileProjects = [
 
 export default function MobileArchive() {
     const containerRef = useRef<HTMLDivElement>(null);
-    const router = useRouter();
+    const goBack = useReturn();
 
     const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
     const [photoIndex, setPhotoIndex] = useState(0);
-
-
-    useEffect(() => {
-        const ctx = gsap.context(() => {
-            // Animate the entire page sliding up from the bottom left
-            gsap.from(containerRef.current, {
-                y: "100vh",
-                x: "-15vw",
-                rotationZ: -5, // Tilt the other way
-                opacity: 0,
-                duration: 1.2,
-                ease: "expo.out",
-                clearProps: "all"
-            });
-            gsap.from(".archive-row", {
-                opacity: 0,
-                y: 40,
-                duration: 1,
-                stagger: 0.15,
-                ease: "power3.out",
-                clearProps: "all"
-            });
-        }, containerRef);
-        return () => ctx.revert();
-    }, []);
 
     const toggleExpand = (index: number) => {
         setExpandedIndex(prev => prev === index ? null : index);
@@ -113,20 +87,15 @@ export default function MobileArchive() {
         <main ref={containerRef} className="min-h-screen bg-[#050505] text-white font-body selection:bg-primary selection:text-black h-screen w-full overflow-y-auto">
 
             <nav className="fixed top-0 left-0 w-full p-8 md:p-12 flex justify-between items-center z-[100] mix-blend-difference pointer-events-none">
-                <button onClick={() => router.back()} className="pointer-events-auto flex items-center gap-3 text-white/50 hover:text-primary transition-colors">
+                <button onClick={() => goBack()} className="pointer-events-auto flex items-center gap-3 text-white/50 hover:text-primary transition-colors">
                     <X size={20} />
-                    <span className="text-[10px] font-code uppercase tracking-[0.3em]">RETURN_CORE</span>
+                    <span className="text-[10px] font-code uppercase tracking-[0.3em]">Back</span>
                 </button>
-                <div className="text-[10px] font-code tracking-[0.3em] uppercase text-primary">
-                    02 // MOBILE_APPS I BUILD
-                </div>
+
             </nav>
 
-            <section className="pt-40 px-4 md:px-8 max-w-[1800px] mx-auto pb-32">
-                <div className="flex items-center gap-3 mb-16 px-4">
-                    <Smartphone size={14} className="text-primary" />
-                    <span className="text-[10px] font-code tracking-[0.4em] uppercase opacity-50">App type stuff</span>
-                </div>
+            <section className="pt-28 px-4 md:px-8 max-w-[1800px] mx-auto pb-32">
+                <h1 id="detail-heading" className="font-headline text-[9.4vw] md:text-[8vw] font-bold leading-none uppercase tracking-tighter mx-4 mb-12">Mobile Apps</h1>
 
                 <div className="border-t border-white/10 flex flex-col">
                     {mobileProjects.map((project, i) => {
@@ -142,7 +111,7 @@ export default function MobileArchive() {
                                 <div
                                     className={`absolute inset-0 z-0 transition-all duration-1000 delay-100 ${isExpanded ? 'opacity-30 blur-3xl scale-110' : 'opacity-0 blur-none scale-100'}`}
                                 >
-                                    <img src={project.images[0]} alt="Ambient glow" className="w-full h-full object-cover saturate-150" />
+                                    <img loading="lazy" src={project.images[0]} alt="Ambient glow" className="w-full h-full object-cover saturate-150" />
                                     <div className="absolute inset-0 bg-[#050505]/60 mix-blend-multiply" />
                                 </div>
 
@@ -207,7 +176,7 @@ export default function MobileArchive() {
                                             setPhotoIndex((prev) => (prev + 1) % project.images.length);
                                         }}
                                     >
-                                        <img
+                                        <img loading="lazy"
                                             key={photoIndex} // Forces React to re-render and trigger animations
                                             src={project.images[photoIndex]}
                                             alt={`${project.name} Interface`}

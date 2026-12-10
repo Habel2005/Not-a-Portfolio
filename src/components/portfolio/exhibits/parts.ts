@@ -2,7 +2,7 @@ import * as T from "three";
 
 export type Exhibit = {
   group: T.Group;
-  update: (time: number, pointer: T.Vector2, brightness: number) => void;
+  update: (time: number, pointer: T.Vector2, brightness: number, approach: number) => void;
 };
 
 export function metal(color: number, roughness = 0.29, metalness = 0.8) {

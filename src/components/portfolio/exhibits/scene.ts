@@ -58,6 +58,37 @@ export function exhibition(
     aim = new T.Vector2(),
     ray = new T.Raycaster();
   const flight = { amount: 0 };
+  let returning = -1;
+  let approaching = false;
+  let target: { x: number; y: number; scale: number } | null = null;
+
+  // At the final depth, one world unit spans 1 / 0.63 times its size at z=0.
+  function align(event: Event) {
+    if (selected < 0 || motion.matches) return;
+    const rect = (event as CustomEvent<DOMRect>).detail;
+    const stage = canvas.getBoundingClientRect();
+    const units = height * 0.63 / stage.height;
+    const phoneHeight = selected === 1 ? 3.36 : 3.26;
+    const scale = selected === 0 ? rect.width / 4.36
+      : selected === 2 ? Math.min(rect.width / 3.25, rect.height / 3)
+      : rect.height / phoneHeight;
+    target = {
+      x: (rect.left + rect.width / 2 - stage.left - stage.width / 2) * units,
+      y: (stage.top + stage.height / 2 - rect.top - rect.height / 2) * units
+        - (selected === 0 ? 0.29 * scale * units : 0),
+      scale: scale * units,
+    };
+    // Reproject a held exhibit when a cold route arrives after its approach.
+    if (!approaching) {
+      approaching = true;
+      draw(performance.now());
+      approaching = false;
+      if (!home) pause();
+    } else {
+      wake();
+    }
+  }
+  window.addEventListener("exhibit-align", align);
   const items = [
     monitor(),
     phone(loader, false),
@@ -77,7 +108,7 @@ export function exhibition(
 
   function draw(now: number) {
     frame = 0;
-    if (disposed || !home || !visible || document.hidden || !span) return;
+    if (disposed || (!home && !approaching) || !visible || document.hidden || !span) return;
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     if (!motion.matches) elapsed += dt;
@@ -89,11 +120,11 @@ export function exhibition(
       const p = projects[i];
       const active = selected >= 0 ? selected : hover;
       const focus = active === i;
-      const fly = selected === i ? flight.amount : 0;
+      const fly = (selected >= 0 ? selected : returning) === i ? flight.amount : 0;
       item.focus = mix(item.focus, focus ? 1 : 0, blend);
       item.gain = mix(item.gain, active < 0 ? 1 : focus ? 1.12 : 0.24, blend);
-      const gain =
-        item.gain * (selected >= 0 && !fly && !focus ? 1 - flight.amount : 1);
+      const receding = (selected >= 0 || returning >= 0) && !fly && !focus;
+      const gain = item.gain * (receding ? 1 - flight.amount : 1);
       group.visible = (!mobile || Math.abs(i - slide) < 0.98) && gain > 0.001;
       if (!group.visible) return;
       const f = motion.matches ? 0 : item.focus;
@@ -108,22 +139,23 @@ export function exhibition(
         (motion.matches ? 0 : Math.sin(elapsed * 0.72 + i * 1.9) * 0.048) *
         restScale;
       group.position.set(
-        offset * (1 - depth / distance) * (1 - fly),
-        y * (1 - fly),
+        mix(offset * (1 - depth / distance), target?.x ?? 0, fly),
+        mix(y, target?.y ?? 0, fly),
         mix(depth, distance * 0.37, fly),
       );
       group.scale.setScalar(
         mix(
           restScale,
-          Math.min((span * 0.53) / p.width, (height * 0.48) / 3.4),
+          target?.scale ?? Math.min((span * 0.53) / p.width, (height * 0.48) / 3.4),
           fly,
         ),
       );
       const tilt = f * (1 - fly);
+      const facing = mix(f, 1, fly);
       group.rotation.set(
-        mix(i === 2 ? -0.46 : -0.09, 0, f) - aim.y * 0.14 * tilt,
-        mix(p.yaw * (mobile ? 0.47 : 1), 0, f) + aim.x * 0.16 * tilt,
-        p.roll * (1 - f),
+        mix(i === 2 ? -0.46 : -0.09, 0, facing) - aim.y * 0.14 * tilt,
+        mix(p.yaw * (mobile ? 0.47 : 1), 0, facing) + aim.x * 0.16 * tilt,
+        p.roll * (1 - facing),
       );
       for (const [color, base] of item.colors)
         color.copy(base).multiplyScalar(gain * gain);
@@ -131,13 +163,14 @@ export function exhibition(
         motion.matches ? 0 : elapsed,
         motion.matches ? still : aim,
         gain,
+        fly,
       );
     });
     renderer.render(scene, camera);
     if (!motion.matches) wake();
   }
   function wake() {
-    if (!frame && !disposed && visible && home && !document.hidden)
+    if (!frame && !disposed && visible && (home || approaching) && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
   function pause() {
@@ -159,25 +192,47 @@ export function exhibition(
   }
   function open(i: number) {
     if (selected >= 0 || !home || i < 0) return;
+    gsap.killTweensOf(flight);
+    returning = -1;
+    target = null;
     selected = i;
     highlight(i);
     pointer.set(0, 0);
-    if (motion.matches) return navigate(i);
+    approaching = !motion.matches;
+    navigate(i);
+    if (!approaching) return;
     gsap.to(flight, {
       amount: 1,
-      duration: 0.78,
+      duration: 0.42,
       ease: "power3.inOut",
-      onComplete: () => navigate(i),
+      onComplete: () => {
+        pause();
+        draw(performance.now());
+        approaching = false;
+        if (!home) pause();
+      },
     });
     wake();
   }
   function route(isHome: boolean) {
     home = isHome;
+    if (!home && approaching) return;
+    approaching = false;
     pause();
     gsap.killTweensOf(flight);
     if (!home) return;
-    flight.amount = 0;
+    returning = selected;
     selected = -1;
+    if (returning >= 0 && !motion.matches) {
+      gsap.to(flight, {
+        amount: 0,
+        duration: 0.4,
+        ease: "power2.inOut",
+        onComplete: () => { returning = -1; },
+      });
+    } else {
+      flight.amount = 0;
+    }
     items.forEach((item) => {
       item.focus = 0;
       item.gain = 1;
@@ -301,6 +356,7 @@ export function exhibition(
     route,
     dispose() {
       disposed = true;
+      window.removeEventListener("exhibit-align", align);
       pause();
       events.abort();
       gsap.killTweensOf(flight);

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
+import { useRef, useState } from "react";
 import { X, ArrowUpRight, Github, Terminal, Cpu } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useReturn } from "@/components/navigation";
 
 const systemsProjects = [
     {
@@ -50,55 +49,26 @@ const systemsProjects = [
 
 export default function SystemsArchive() {
     const containerRef = useRef<HTMLElement>(null);
-    const router = useRouter();
+    const goBack = useReturn();
 
     const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-
-    useEffect(() => {
-        const ctx = gsap.context(() => {
-            // Animate the entire page sliding up from the bottom right
-            gsap.from(containerRef.current, {
-                y: "100vh",
-                x: "15vw",
-                rotationZ: 5,
-                opacity: 0,
-                duration: 1.2,
-                ease: "expo.out",
-                clearProps: "all"
-            });
-            gsap.from(".archive-row", {
-                opacity: 0,
-                y: 40,
-                duration: 1,
-                stagger: 0.15,
-                ease: "power3.out",
-                clearProps: "all" // Fixes the GSAP/Tailwind conflict
-            });
-        }, containerRef);
-        return () => ctx.revert();
-    }, []);
 
     const toggleExpand = (index: number) => {
         setExpandedIndex(prev => prev === index ? null : index);
     };
 
     return (
-        <main ref={containerRef} className="min-h-screen bg-[#050505] text-white font-body selection:bg-primary selection:text-black pt-40 px-4 md:px-8 max-w-[1800px] mx-auto pb-32 h-screen w-full overflow-y-auto">
+        <main ref={containerRef} className="min-h-screen bg-[#050505] text-white font-body selection:bg-primary selection:text-black pt-28 px-4 md:px-8 max-w-[1800px] mx-auto pb-32 h-screen w-full overflow-y-auto">
 
             <nav className="fixed top-0 left-0 w-full p-8 md:p-12 flex justify-between items-center z-[100] mix-blend-difference pointer-events-none">
-                <button onClick={() => router.back()} className="pointer-events-auto flex items-center gap-3 text-white/50 hover:text-primary transition-colors">
+                <button onClick={() => goBack()} className="pointer-events-auto flex items-center gap-3 text-white/50 hover:text-primary transition-colors">
                     <X size={20} />
-                    <span className="text-[10px] font-code uppercase tracking-[0.3em]">RETURN_CORE</span>
+                    <span className="text-[10px] font-code uppercase tracking-[0.3em]">Back</span>
                 </button>
-                <div className="text-[10px] font-code tracking-[0.3em] uppercase text-primary">
-                    01 // SYSTEMS I BUILD
-                </div>
+
             </nav>
 
-            <div className="flex items-center gap-3 mb-16 px-4">
-                <Terminal size={14} className="text-primary" />
-                <span className="text-[10px] font-code tracking-[0.4em] uppercase opacity-50">Systems Type Stuff</span>
-            </div>
+            <h1 id="detail-heading" className="font-headline text-[9.4vw] md:text-[8vw] font-bold leading-none uppercase tracking-tighter mx-4 mb-12">Systems & Utility</h1>
 
             <div className="border-t border-white/10 flex flex-col">
                 {systemsProjects.map((project, i) => {
@@ -186,7 +156,7 @@ export default function SystemsArchive() {
                                     </div>
                                     {/* Terminal Content (Image) */}
                                     <div className="relative aspect-video w-full overflow-hidden p-2">
-                                        <img src={project.img} alt={`${project.name} Architecture`} className="w-full h-full object-cover opacity-80 mix-blend-screen border border-white/10" />
+                                        <img loading="lazy" src={project.img} alt={`${project.name} Architecture`} className="w-full h-full object-cover opacity-80 mix-blend-screen border border-white/10" />
                                     </div>
                                 </div>
 

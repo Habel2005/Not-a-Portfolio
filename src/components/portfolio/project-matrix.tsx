@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useNavigation } from "@/components/navigation";
 import Link from "next/link";
 import type { exhibition } from "./exhibits/scene";
 import { projects } from "./exhibits/projects";
@@ -14,7 +15,7 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof exhibition> | null>(null);
   const keyboardSlide = useRef(false);
-  const router = useRouter();
+  const { open } = useNavigation();
   const pathname = usePathname();
   const [started, setStarted] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -67,7 +68,7 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
           fail,
           setActive,
           setIndex,
-          (i) => router.push("/projects/" + projects[i].id, { scroll: false }),
+          (i) => open("/projects/" + projects[i].id, host.current!.parentElement!.querySelectorAll("a")[i]),
         );
         scene.current.route(currentPath.current === "/");
       })
@@ -77,7 +78,7 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [router, fallback, started]);
+  }, [open, fallback, started]);
 
   useEffect(() => {
     scene.current?.route(pathname === "/");
@@ -127,7 +128,8 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
             key={p.id}
             href={"/projects/" + p.id}
             scroll={false}
-            prefetch={false}
+            prefetch
+            data-source
             className={styles.project}
             style={{ left: fallback ? undefined : p.center * 100 + "%" }}
             data-current={index === i}
@@ -140,7 +142,6 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
             onMouseLeave={() => scene.current?.focus(-1)}
             onClick={(e) => {
               if (
-                !scene.current ||
                 e.metaKey ||
                 e.ctrlKey ||
                 e.shiftKey ||
@@ -148,10 +149,11 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
               )
                 return;
               e.preventDefault();
-              scene.current.open(i);
+              if (scene.current) scene.current.open(i);
+              else open("/projects/" + p.id, e.currentTarget);
             }}
           >
-            <span className="flex items-center gap-2 font-headline font-bold uppercase tracking-tighter">
+            <span data-label className="flex items-center gap-2 font-headline font-bold uppercase tracking-tighter">
               {p.name}
               <ArrowUpRight size={17} />
             </span>
