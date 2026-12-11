@@ -8,7 +8,7 @@ import {
   shell,
   vertexShader,
 } from "./parts";
-import { fluid } from "./zero";
+import { arcadeDisplay } from "./arcade-display";
 
 export function phone(loader: T.TextureLoader, learn: boolean): Exhibit {
   const group = new T.Group();
@@ -155,13 +155,14 @@ export function monitor(): Exhibit {
   );
   const lettering = paint(1024, 576, (c) => {
     c.fillStyle = "white";
-    c.font = "bold 284px Arial";
-    c.textAlign = "center";
-    c.letterSpacing = "-21px";
-    c.fillText("ZERO", 502, 382);
-    c.font = "bold 19px monospace";
-    c.letterSpacing = "4px";
-    c.fillText("DIGITAL CREATIVE STUDIO", 512, 455);
+    c.font = "bold 119px Arial";
+    c.textAlign = "left";
+    c.fillText("QUANTUM", 70, 265);
+    c.strokeStyle = "white";
+    c.lineWidth = 3;
+    c.strokeText("ARCADE", 70, 385);
+    c.fillStyle = "#ff4738";
+    c.fillRect(585, 360, 24, 24);
   });
   const uniforms = {
     lettering: { value: lettering },
@@ -172,7 +173,7 @@ export function monitor(): Exhibit {
   const display = new T.ShaderMaterial({
     vertexShader,
     uniforms,
-    fragmentShader: fluid,
+    fragmentShader: arcadeDisplay,
   });
   mesh(group, face(4.16, 2.34, 0.042), display, 0, 0.29, 0.096);
   return {

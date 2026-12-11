@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import KoloAppPage from "@/components/projects/KoloAppPage";
 import LearnQuestPage from "@/components/projects/LearnQuestPage";
 import ZentryProjectPage from "@/components/projects/ZentryProjectPage";
-import ZeroStudioPage from "@/components/projects/ZeroStudioPage";
+import QuantumArcadePage from "@/components/projects/QuantumArcadePage";
 
 export default async function ProjectModal({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,8 +15,8 @@ export default async function ProjectModal({ params }: { params: Promise<{ id: s
         <LearnQuestPage />
       ) : id === "zentry" ? (
         <ZentryProjectPage />
-      ) : id === "zero" ? (
-        <ZeroStudioPage />
+      ) : id === "quantum-arcade" ? (
+        <QuantumArcadePage />
       ) : (
         notFound()
       )}

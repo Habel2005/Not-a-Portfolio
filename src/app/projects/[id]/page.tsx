@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import KoloAppPage from "@/components/projects/KoloAppPage";
 import LearnQuestPage from "@/components/projects/LearnQuestPage";
 import ZentryProjectPage from "@/components/projects/ZentryProjectPage";
-import ZeroStudioPage from "@/components/projects/ZeroStudioPage";
-// Import your Zero and Zentry components here when they are ready
+import QuantumArcadePage from "@/components/projects/QuantumArcadePage";
 
 export default async function StandaloneProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,12 +12,12 @@ export default async function StandaloneProjectPage({ params }: { params: Promis
   if (id === "kolo") return <Destination><KoloAppPage /></Destination>;
   if (id === "learnquest") return <Destination><LearnQuestPage /></Destination>;
   if (id === "zentry") return <Destination><ZentryProjectPage /></Destination>;
-  if (id === "zero") return <Destination><ZeroStudioPage /></Destination>;
+  if (id === "quantum-arcade") return <Destination><QuantumArcadePage /></Destination>;
 
   // If the ID doesn't match your JSON, throw a 404
   return notFound(); 
 }
 
 export function generateStaticParams() {
-  return ["kolo", "learnquest", "zentry", "zero"].map((id) => ({ id }));
+  return ["kolo", "learnquest", "zentry", "quantum-arcade"].map((id) => ({ id }));
 }

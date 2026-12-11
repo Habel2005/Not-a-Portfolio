@@ -1,0 +1,32 @@
+.story, .admin { --ink: #4b620c; }
+:global(.dark) .story, :global(.dark) .admin { --ink: #c6eb56; }
+.story { position: relative; }
+.context { position: relative; padding: 5rem 7vw; }
+.context :global(.text-primary), .context :global(.thesis-text:last-child) { color: var(--ink); }
+.decisions { position: relative; }
+.decisions, .admin { padding: 4rem 7vw; }
+.story h2, .admin h2 { font-family: var(--font-headline), sans-serif; font-weight: 700; font-size: clamp(2rem,4vw,4rem); letter-spacing: -.055em; line-height: 1; }
+.testing { margin-top: .8em; opacity: .78; }
+.decisions svg { width:5rem; stroke:var(--ink); fill:none; stroke-width:1.7; }
+.decisions h3 { font-size:clamp(1.6rem,3.5vw,3.5rem); line-height:1.07; letter-spacing:-.045em; font-weight:600; }
+.decisions article p, .admin p { line-height:1.55; max-width:42ch; margin-top:1rem; }
+.decisions > div, .admin > div { display:grid; gap:2rem; margin-top:2.5rem; }
+.decisions article { border-top:1px solid #8887; padding-top:1rem; }
+.decisions h3 { font-size:clamp(1.4rem,2.2vw,2.6rem); margin:1rem 0; }
+.decisions strong { color:var(--ink); }
+.testing { margin-top:2rem; }
+.admin { max-width:1400px; margin:auto; }
+.admin > p { max-width:60ch; }
+.admin figure { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:1rem; }
+.admin img { max-height:21rem; width:auto; max-width:100%; justify-self:center; }
+.admin figcaption { font-size:.95rem; border-top:1px solid var(--ink); padding-top:.6rem; }
+.admin strong { display:block; margin-bottom:.4rem; }
+@media (min-width:850px) { .admin > div, .decisions > div { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1000px) and (min-height:700px) and (prefers-reduced-motion:no-preference) {
+  .story[data-enhanced] { height:465svh; }
+  .story[data-enhanced] .sticky { position:sticky; top:0; height:100svh; overflow:hidden; }
+  .story[data-enhanced] .panels { height:100%; display:flex; }
+  .story[data-enhanced] .panels > * { flex:0 0 100%; min-width:0; }
+  .context, .decisions { display:flex; flex-direction:column; justify-content:center; }
+  .context { padding:4rem 8vw; }
+}

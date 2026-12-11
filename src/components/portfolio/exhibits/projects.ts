@@ -1,8 +1,8 @@
 export const projects = [
   {
-    id: "zero",
-    name: "Zero Studio",
-    category: "WebGL & Shaders",
+    id: "quantum-arcade",
+    name: "Quantum Arcade",
+    category: "Browser Games",
     center: 0.19,
     yaw: 0.61,
     roll: 0.025,

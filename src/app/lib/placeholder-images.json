@@ -2,9 +2,9 @@
 {
   "placeholderImages": [
     {
-      "id": "zero",
-      "description": "Zero Studio / WebGL & Shaders",
-      "imageUrl": "/projects/zero/zero.png",
+      "id": "quantum-arcade",
+      "description": "Quantum Arcade / Browser Games",
+      "imageUrl": "/projects/quantum-arcade/desktop.jpg",
       "imageHint": "minimal white"
     },
     {

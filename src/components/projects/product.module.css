@@ -10,14 +10,14 @@
 }
 .intro[data-product="learnquest"] { --tone: 143 80 185; }
 .intro[data-product="zentry"] { --tone: 75 111 168; }
-.intro[data-product="zero"] {
+.intro[data-product="quantum-arcade"] {
   grid-template-columns: 34% 66%;
   padding-inline: 5vw;
   --tone: 168 64 34;
 }
 .copy h1 { font-size: min(7vw, 15vh); line-height: .91; }
 .intro[data-product="kolo"] h1 { font-size: min(12vw, 20vh); }
-.intro[data-product="zero"] h1 { font-size: min(8vw, 16vh); }
+.intro[data-product="quantum-arcade"] h1 { font-size: min(6.3vw, 15vh); }
 .copy p {
   font-size: clamp(18px, 1.65vw, 30px);
   line-height: 1.33;
@@ -53,7 +53,7 @@
 .controls button { width: 44px; height: 44px; }
 .controls span { font-size: 11px; letter-spacing: .14em; }
 @media (max-width: 760px) and (orientation: portrait) {
-  .intro, .intro[data-product="zero"] {
+  .intro, .intro[data-product="quantum-arcade"] {
     grid-template-columns: 100%;
     padding: 72px 6vw 16px;
     gap: 20px;
@@ -65,10 +65,10 @@
   .devices { height: min(54svh, calc(100svh - 335px)); min-height: 215px; }
   .intro[data-product="zentry"] .devices { height: min(76vw, 48svh); gap: 2vw; }
   .controls { margin-top: 4px; }
-  .intro[data-product="zero"] { align-content: center; gap: 6svh; }
+  .intro[data-product="quantum-arcade"] { align-content: center; gap: 6svh; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .intro, .intro[data-product="zero"] { padding: 60px 5vw 8px; }
+  .intro, .intro[data-product="quantum-arcade"] { padding: 60px 5vw 8px; }
   .copy p { font-size: 14px; margin: 12px 0; }
   .links { gap: 10px; }
   .links a { font-size: 9px; gap: 4px; }

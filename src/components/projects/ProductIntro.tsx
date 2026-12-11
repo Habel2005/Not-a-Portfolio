@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./product.module.css";
 
-const studio = "https://habel2005.github.io/ZERO-Digital-Creative-Studio/";
+const arcade = "https://habel2005.github.io/the_hand/";
 const github = "https://github.com/Habel2005/";
 const products = {
   kolo: {
@@ -22,10 +22,10 @@ const products = {
     summary: "A locally hosted voice agent answers phone calls, transcribes speech and responds in real time.",
     links: [["Backend", github + "Zentry/tree/new"], ["Admin app", github + "zentry_app"]],
   },
-  zero: {
-    name: "Zero Studio", total: 1, first: 1,
-    summary: "A creative studio website built in a single HTML file, with interactive WebGL shaders and scroll-driven typography.",
-    links: [["Visit site", studio], ["Source code", github + "ZERO-Digital-Creative-Studio"]],
+  "quantum-arcade": {
+    name: "Quantum Arcade", total: 1, first: 1,
+    summary: "A collection of browser-based 2D and 3D games exploring real-time graphics, interactive mechanics and creative game design.",
+    links: [["Play Arcade", arcade], ["Source code", github + "the_hand"]],
   },
 };
 
@@ -48,9 +48,9 @@ export function ProductIntro({ id }: { id: keyof typeof products }) {
           ))}
         </div>
       </div>
-      {id === "zero" ? (
-        <a data-preview className={styles.website} href={studio} target="_blank" rel="noopener noreferrer">
-          <img fetchPriority="high" src="/projects/zero/desktop.jpg" width="1600" height="960" alt="Open the Zero Studio website" />
+      {id === "quantum-arcade" ? (
+        <a data-preview className={styles.website} href={arcade} target="_blank" rel="noopener noreferrer">
+          <img fetchPriority="high" src="/projects/quantum-arcade/desktop.jpg" width="1600" height="960" alt="Open the Quantum Arcade website" />
         </a>
       ) : (
         <div className={styles.gallery} role="group" aria-label={name + " screenshots"}
