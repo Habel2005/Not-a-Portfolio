@@ -3,9 +3,42 @@
 import { ProductIntro } from "./ProductIntro";
 
 import { useRef, useState } from "react";
-import { X, Cpu, ShieldCheck, Sun, Moon, ArrowRight } from "lucide-react";
+import { X, Sun, Moon, ArrowRight } from "lucide-react";
 import { useReturn } from "@/components/navigation";
 import { useRouter } from "next/navigation";
+
+const stack = [
+  ["Kotlin", "Native Android development", "kotlin"],
+  ["Jetpack Compose", "Declarative user interface"],
+  ["Python", "Liturgical content processing", "python"],
+  ["Firebase Firestore", "Content distribution", "firebase"],
+  ["Jetpack DataStore", "Reading preferences and progress"],
+  ["Kotlin Serialization", "Structured content models"],
+  ["Hilt & Kotlin Coroutines", "Dependency management and asynchronous operations"],
+];
+
+const features = [
+  {
+    title: "Structured Prayer Reader",
+    text: "Distinct formatting for chants, clergy instructions, spoken prayers and congregation responses preserves the structure of traditional liturgical books.",
+    mark: <><path d="M7 4h22v29H7z M11 10h9 M14 15h11 M14 18h9 M11 27h12" /><path d="M11 22h14" strokeWidth="2.6" /></>,
+  },
+  {
+    title: "Offline Prayer Library",
+    text: "Download prayer books once and access them without an internet connection.",
+    mark: <path d="M18 27c-4-3-8-4-14-3V8c5-1 9 0 14 3 4-3 9-4 14-3v16c-6-1-10 0-14 3V11 M25 11v9m-3-3 3 3 3-3" />,
+  },
+  {
+    title: "Personalized Reading",
+    text: "Adjust typography and line spacing, choose day, sepia or night mode, and keep the screen on for uninterrupted reading.",
+    mark: <path d="m4 25 7-18 7 18 M7 19h8 M20 25l5-12 5 12 M22 21h6 M4 30h26" />,
+  },
+  {
+    title: "Bookmarks & Progress",
+    text: "Bookmark individual verses, navigate between sections and track reading progress across prayer books.",
+    mark: <path d="M8 5h21v27H8z M19 5v13l3-3 3 3V5 M12 23h12 M12 27h8" />,
+  },
+];
 
 export default function KoloAppPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -44,74 +77,39 @@ export default function KoloAppPage() {
       <main ref={containerRef} className="bg-[#f9f8f5] dark:bg-[#020813] text-[#050505] dark:text-[#F0F4F8] h-screen w-full overflow-y-auto font-body selection:bg-primary selection:text-black overflow-x-hidden transition-colors duration-700">
 
         <ProductIntro id="kolo" />
-        <p className="mx-auto max-w-screen-2xl border-t border-current/10 px-6 py-8 md:px-16 font-code text-xs leading-6 tracking-wide opacity-60">
-          {['Kotlin Native', 'Jetpack Compose', 'Offline-First', 'Firebase Pipeline'].join("  ·  ")}
-        </p>
-
-        <section className="py-12 px-8 max-w-screen-2xl mx-auto w-full">
-          <div>
-            <div className="grid lg:grid-cols-2 gap-16">
-
-              {/* System Manifest */}
-              <div>
-                <div className="flex items-center gap-6 mb-12">
-                  <div className="w-12 h-px bg-primary/40"></div>
-                  <h3 className="text-[10px] font-code opacity-40 uppercase tracking-[0.4em]">[02] SYSTEM_MANIFEST</h3>
-                </div>
-
-                <div className="border-t border-black/10 dark:border-white/10">
-                  {[
-                    { label: "Core Language", value: "Kotlin Native" },
-                    { label: "UI Framework", value: "Jetpack Compose" },
-                    { label: "Persistence", value: "DataStore / Room" },
-                    { label: "Data Pipeline", value: "Python + Firebase" }
-                  ].map((dep, i) => (
-                    <div key={i} className="flex flex-row items-center justify-between py-6 border-b border-black/5 dark:border-white/5 group hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-all px-4 -mx-4">
-                      <span className="font-light text-black/60 dark:text-white/60 text-xl tracking-tight group-hover:text-black dark:group-hover:text-white group-hover:pl-2 transition-all">{dep.label}</span>
-                      <span className="text-[10px] font-code text-black/20 dark:text-white/20 tracking-[0.2em] uppercase group-hover:text-primary transition-colors">{dep.value}</span>
-                    </div>
-                  ))}
-                </div>
+        <section className="mx-auto max-w-6xl border-t border-current/20 px-6 py-12 md:px-12">
+          <h2 className="font-headline text-4xl font-bold tracking-tight md:text-5xl">Traditional prayers, thoughtfully digitized.</h2>
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed">Kolo is a native Android prayer companion for the Malankara Jacobite Syrian Church, bringing Malayalam liturgical books into a customizable reading experience with offline access after the initial download.</p>
+          <div className="mt-9 grid gap-9 md:grid-cols-[1fr_2fr]">
+            <div>
+              <h3 className="mb-4 font-headline text-2xl font-bold">Built with</h3>
+              <dl className="divide-y divide-current/20 border-y border-current/20">
+                {stack.map(([name, purpose, icon]) => (
+                  <div key={name} className="py-2.5">
+                    <dt className="flex items-center gap-2 font-semibold">{name}{icon && <img src={`/tech/${icon}.svg`} alt="" width="15" height="15" className="dark:invert" />}</dt>
+                    <dd className="text-sm leading-6 opacity-80">{purpose}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div>
+              <h3 className="mb-4 font-headline text-2xl font-bold">Key features</h3>
+              <div className="grid gap-px overflow-hidden border border-current/20 bg-[#ccbeb4] dark:bg-[#56474a] sm:grid-cols-[1.1fr_1fr]">
+                {features.map(({ title, text, mark }, index) => (
+                  <article key={title} className={`relative p-5 ${index === 0 ? "border-l-4 border-double border-[#aa7877] bg-[#f1e6da] dark:bg-[#352529] sm:row-span-2 sm:flex sm:flex-col sm:justify-center" : "bg-[#faf8f4] dark:bg-[#16171d]"} ${index === 3 ? "sm:col-span-2" : ""}`}>
+                    <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" className={`mb-3 text-[#85384b] dark:text-[#eab1ad] ${index === 0 ? "size-12" : "size-8"}`}>{mark}</svg>
+                    <h4 className={`font-headline font-semibold tracking-tight ${index === 0 ? "text-3xl" : "text-xl"}`}>{title}</h4>
+                    <p className="mt-2 max-w-prose leading-6">{text}</p>
+                  </article>
+                ))}
               </div>
-
-              {/* Core Objectives - High Fashion Grid */}
-              <div className="space-y-16">
-                <div className="flex items-center gap-6">
-                  <div className="w-12 h-px bg-primary/40"></div>
-                  <h3 className="text-[10px] font-code opacity-40 uppercase tracking-[0.4em]">[03] EXECUTION_LOG</h3>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                  <div className="space-y-6 group">
-                    <ShieldCheck className="w-6 h-6 text-primary/40 group-hover:text-primary transition-colors" />
-                    <h4 className="text-xl font-headline font-bold uppercase tracking-tight">Accessible by Design</h4>
-                    <p className="text-sm font-light text-black/40 dark:text-white/40 leading-relaxed group-hover:text-black/60 dark:group-hover:text-white/60 transition-colors">
-                      Engineered with extreme care so that elderly Malayalam-speaking congregation members can navigate complex liturgical routines with absolute ease.
-                    </p>
-                  </div>
-
-                  <div className="space-y-6 group">
-                    <Cpu className="w-6 h-6 text-primary/40 group-hover:text-primary transition-colors" />
-                    <h4 className="text-xl font-headline font-bold uppercase tracking-tight">JSON-Driven Engine</h4>
-                    <p className="text-sm font-light text-black/40 dark:text-white/40 leading-relaxed group-hover:text-black/60 dark:group-hover:text-white/60 transition-colors">
-                      Intricate poetic formatting and speaker mapping are rendered dynamically from simple, highly-structured JSON configuration files.
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-2 p-12 bg-black/[0.02] dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-6 group hover:border-primary/20 dark:hover:border-primary/20 transition-all">
-                    <div className="flex justify-between items-start">
-                      <h4 className="text-2xl font-headline font-bold uppercase tracking-tight">Reader-Centric Utility</h4>
-                      <span className="text-[10px] font-code text-primary/40">v1.0_STABLE</span>
-                    </div>
-                    <p className="text-base font-light text-black/50 dark:text-white/50 leading-relaxed max-w-2xl">
-                      A dedicated in-book reader menu provides live, seamless controls. Users can instantly adjust typography size, tweak line spacing, and switch themes without ever leaving the prayer flow.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
             </div>
           </div>
+          <aside className="mt-8 max-w-3xl border-l-2 border-[#aa7877] pl-4">
+            <h3 className="font-semibold">Behind the implementation</h3>
+            <p className="mt-1 leading-6">A custom Python pipeline transforms Malayalam liturgical content into structured JSON, organizing books into sections, verses, speaker roles and formatting instructions.</p>
+            <p className="mt-2 leading-6">The native Android reader interprets that structure dynamically, allowing flexible formatting and personalized reading controls.</p>
+          </aside>
         </section>
 
         {/* Editorial Footer */}

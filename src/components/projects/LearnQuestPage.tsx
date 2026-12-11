@@ -3,8 +3,24 @@
 import { ProductIntro } from "./ProductIntro";
 
 import { useRef, useState } from "react";
-import { X, Github, Sun, Moon, ArrowLeft } from "lucide-react";
+import { X, Route, Telescope, Puzzle, MessagesSquare, Sun, Moon, ArrowLeft } from "lucide-react";
 import { useReturn } from "@/components/navigation";
+
+const stack = [
+  ["Flutter & Dart", "Mobile application", "flutter"],
+  ["Python & FastAPI", "Backend services", "python"],
+  ["Gemini & Groq", "AI content generation"],
+  ["Firebase", "Authentication, Firestore & notifications", "firebase"],
+  ["YouTube, GitHub & SerpAPI", "Resource discovery"],
+  ["RapidFuzz", "Course similarity matching"],
+];
+
+const features = [
+  { title: "Personalized Courses", text: "Structured learning paths tailored to the user's interests, skill level and available time.", Icon: Route },
+  { title: "Resource Discovery", text: "Finds relevant videos, articles and repositories from YouTube, GitHub and the web.", Icon: Telescope },
+  { title: "Daily Challenges", text: "Personalized coding exercises, quizzes and short learning activities.", Icon: Puzzle },
+  { title: "Progress & Community", text: "Track completed lessons, bookmark courses and participate in community discussions.", Icon: MessagesSquare },
+];
 
 export default function LearnQuestPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -42,75 +58,38 @@ export default function LearnQuestPage() {
         
 
         <ProductIntro id="learnquest" />
-        <p className="mx-auto max-w-screen-2xl border-t border-current/10 px-6 py-8 md:px-16 font-code text-xs leading-6 tracking-wide opacity-60">
-          {['Flutter Native', 'Gemini API', 'Groq', 'Python Backend', 'Firebase', 'Youtube v3 API','Github API','SERP API'].join("  ·  ")}
-        </p>
-
-        <section className="py-12 px-8 max-w-screen-2xl mx-auto w-full">
-          <div>
-            <div className="grid lg:grid-cols-2 gap-16">
-              
-              {/* System Architecture Manifest */}
-              <div>
-                <div className="flex items-center gap-6 mb-12">
-                  <div className="w-12 h-px bg-primary/40"></div>
-                  <h3 className="text-[10px] font-code opacity-40 uppercase tracking-[0.4em]">[02] SYSTEM_ARCHITECTURE</h3>
-                </div>
-                
-                <div className="border-t border-black/10 dark:border-white/10">
-                  {[
-                    { label: "Frontend", value: "Flutter 3.26.0 (Dart 3.6.0)" },
-                    { label: "AI Engines", value: "Gemini / LLaMA and Mixtral via Groq" },
-                    { label: "Data Pipeline", value: "Python + Web Scraping via SERP API" },
-                    { label: "Backend Infrastructure", value: "Firebase Cloud Ecosystem" },
-                    { label: "Messaging", value: "Firebase FCM Stack" }
-                  ].map((dep, i) => (
-                    <div key={i} className="flex flex-row items-center justify-between py-6 border-b border-black/5 dark:border-white/5 group hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-all px-4 -mx-4">
-                      <span className="font-light text-black/60 dark:text-white/60 text-xl tracking-tight group-hover:text-black dark:group-hover:text-white group-hover:pl-2 transition-all">{dep.label}</span>
-                      <span className="text-[10px] font-code text-black/20 dark:text-white/20 tracking-[0.2em] uppercase group-hover:text-primary transition-colors">{dep.value}</span>
-                    </div>
-                  ))}
-                </div>
+        <section className="mx-auto max-w-6xl border-t border-black/20 px-6 py-12 dark:border-white/20 md:px-12">
+          <h2 className="font-headline text-4xl font-bold tracking-tight md:text-5xl">A more personalized way to learn.</h2>
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed">LearnQuest combines AI-generated courses with online learning resources, tailoring content to each learner's interests, skill level and available time.</p>
+          <div className="mt-9 grid gap-9 md:grid-cols-[1fr_2fr]">
+            <div>
+              <h3 className="mb-4 font-headline text-2xl font-bold">Built with</h3>
+              <dl className="divide-y divide-black/15 border-y border-black/15 dark:divide-white/20 dark:border-white/20">
+                {stack.map(([name, purpose, icon]) => (
+                  <div key={name} className="py-2.5">
+                    <dt className="flex items-center gap-2 font-semibold">{name}{icon && <img src={`/tech/${icon}.svg`} alt="" width="15" height="15" className="dark:invert" />}</dt>
+                    <dd className="text-sm leading-6 opacity-80">{purpose}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div>
+              <h3 className="mb-4 font-headline text-2xl font-bold">Key features</h3>
+              <div className="grid gap-px overflow-hidden border border-black/15 bg-black/15 dark:border-white/20 dark:bg-white/20 sm:grid-cols-[1.15fr_1fr]">
+                {features.map(({title, text, Icon}, index) => (
+                  <article key={title} className={`p-5 ${index === 0 ? "bg-[#e8efcf] dark:bg-[#26311d] sm:row-span-2 sm:flex sm:flex-col sm:justify-center" : "bg-[#f9f8f5] dark:bg-[#020813]"} ${index === 3 ? "sm:col-span-2" : ""}`}>
+                    <Icon aria-hidden="true" size={index === 0 ? 40 : 21} strokeWidth={1.4} className="mb-3 text-[#546827] dark:text-[#c4df80]" />
+                    <h4 className={`font-headline font-semibold tracking-tight ${index === 0 ? "text-3xl" : "text-xl"}`}>{title}</h4>
+                    <p className="mt-1 leading-6">{text}</p>
+                  </article>
+                ))}
               </div>
-
-              {/* Core Objectives - High Fashion Grid */}
-              <div className="space-y-16">
-                <div className="flex items-center gap-6">
-                  <div className="w-12 h-px bg-primary/40"></div>
-                  <h3 className="text-[10px] font-code opacity-40 uppercase tracking-[0.4em]">[03] EXECUTION_LOG</h3>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                  <div className="space-y-6 group">
-                    <div className="text-[10px] font-code text-primary opacity-40 group-hover:opacity-100 transition-opacity">OBJ_01</div>
-                    <h4 className="text-xl font-headline font-bold uppercase tracking-tight">Dynamic Learning Paths</h4>
-                    <p className="text-sm font-light text-black/40 dark:text-white/40 leading-relaxed group-hover:text-black/60 dark:group-hover:text-white/60 transition-colors">
-                      Automatically scales difficulty from Beginner to Expert based on user progress and semantic analysis of their interactions.
-                    </p>
-                  </div>
-                  
-                  <div className="space-y-6 group">
-                    <div className="text-[10px] font-code text-primary opacity-40 group-hover:opacity-100 transition-opacity">OBJ_02</div>
-                    <h4 className="text-xl font-headline font-bold uppercase tracking-tight">Algorithmic Curation</h4>
-                    <p className="text-sm font-light text-black/40 dark:text-white/40 leading-relaxed group-hover:text-black/60 dark:group-hover:text-white/60 transition-colors">
-                      Leverages Python web scrapers paired with Gemini and Groq APIs to digest and summarize articles, videos, and GitHub resources instantly.
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-2 p-12 bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5 space-y-6 group hover:border-primary/40 dark:hover:border-primary/40 transition-all">
-                    <div className="flex justify-between items-start">
-                      <h4 className="text-2xl font-headline font-bold uppercase tracking-tight">Social Accountability</h4>
-                      <span className="text-[10px] font-code text-primary">v1.1_STABLE</span>
-                    </div>
-                    <p className="text-base font-light text-black/50 dark:text-white/50 leading-relaxed max-w-2xl">
-                      Features a built-in community discussion framework powered by Firebase, creating a peer-to-peer ecosystem that reinforces individual micro-learning habits through real-time notifications.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              
             </div>
           </div>
+          <aside className="mt-8 border-l-2 border-[#899d4a] pl-4">
+            <h3 className="font-semibold">Behind the implementation</h3>
+            <p className="mt-1 max-w-3xl leading-6">Instead of generating every course from scratch, the backend searches for similar existing courses using fuzzy matching. New courses are generated when needed, using Groq with Gemini as a fallback.</p>
+          </aside>
         </section>
 
         {/* Editorial Footer / Navigation */}
