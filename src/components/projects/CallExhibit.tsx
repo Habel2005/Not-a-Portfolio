@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { SignalEtching } from "./SignalEtching";
 import gsap from "gsap";
 import styles from "./call-exhibit.module.css";
 
@@ -43,6 +44,7 @@ export function CallExhibit() {
       if(active!==last){
         nodes.forEach((node,i)=>node.toggleAttribute("data-active",i===active));
         notes.forEach((note,i)=>note.hidden=i!==active);
+        el.dataset.tone = ["voice","voice","language","language","memory","memory","language","voice","voice"][active];
         last=active;
       }
       forms.forEach((form,i)=>{
@@ -78,7 +80,7 @@ export function CallExhibit() {
     <h2>Inside a call</h2>
     <div className={styles.viewport} data-viewport tabIndex={0} aria-label="Call signal pathway">
       <div className={styles.track}>
-        <ol>{modules.map(([name,role],i)=><li key={role} className={i===modules.length-1 ? styles.terminal : undefined} data-active={i===0?"":undefined}><small>{role}</small><strong>{name}</strong></li>)}
+        <ol>{modules.map(([name,role],i)=><li key={role} className={i===modules.length-1 ? styles.terminal : undefined} data-active={i===0?"":undefined}><div className={styles.etching}><SignalEtching stage={i}/></div><small>{role}</small><strong>{name}</strong></li>)}
         </ol>
         <div className={styles.path}/><div className={styles.packet} data-signal aria-hidden="true">{modules.map(([,role,,form])=><span key={role}><Payload value={form}/></span>)}</div>
       </div>

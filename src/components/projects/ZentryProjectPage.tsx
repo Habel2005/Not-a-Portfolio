@@ -32,13 +32,31 @@ export default function ZentryProjectPage() {
     const media = gsap.matchMedia();
     media.add("(min-width:1000px) and (min-height:700px) and (prefers-reduced-motion:no-preference)", () => {
       story.dataset.enhanced = "";
-      const timeline = gsap.timeline({ scrollTrigger: {
+      const crossings: [number, number][] = [];
+      const timeline: gsap.core.Timeline = gsap.timeline({ scrollTrigger: {
         trigger: story, scroller, start: "top top", end: "bottom bottom",
         scrub: true, invalidateOnRefresh: true,
+        snap: {
+          inertia: false, directional: false, delay: .22,
+          duration: {min:.14,max:.38}, ease:"power2.out",
+          snapTo(progress, trigger) {
+            const total = timeline.duration();
+            const time = progress * total;
+            for (const [start, end] of crossings) {
+              if (time <= start || time >= end) continue;
+              const fraction = (time-start)/(end-start);
+              if (trigger?.direction === 1 && fraction >= .5) return end/total;
+              if (trigger?.direction === -1 && fraction <= .5) return start/total;
+            }
+            return progress;
+          },
+        },
       }});
       timeline.to(panels, { xPercent: -100, duration: 1, ease: "none" });
+      crossings.push([0,timeline.duration()]);
       traceCall(timeline, story.querySelector("[data-exhibit]")!);
       timeline.to(panels, { xPercent: -200, duration: 1, ease: "power1.inOut" }, "+=.5");
+      crossings.push([timeline.duration()-1,timeline.duration()]);
       timeline.from(story.querySelectorAll("[data-decision]"), {
         y: 22, opacity: .2, duration: .55, stagger: .16,
       }, "-=.55");
