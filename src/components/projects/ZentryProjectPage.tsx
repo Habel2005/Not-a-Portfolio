@@ -36,7 +36,7 @@ export default function ZentryProjectPage() {
       const crossings: [number, number][] = [];
       const timeline: gsap.core.Timeline = gsap.timeline({ scrollTrigger: {
         trigger: story, scroller, start: "top top", end: "bottom bottom",
-        scrub: .24, invalidateOnRefresh: true,
+        scrub: .1, invalidateOnRefresh: true,
       }});
       const pan = "sine.inOut";
       timeline.to(panels, { xPercent: -100, duration: 1, ease: pan });

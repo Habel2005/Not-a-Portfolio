@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useTransition, type ReactNode } from "react";
-import { bindScroll, stopHomeScroll } from "./scroll-motion";
+import { bindScroll, scrollHomeTo, stopHomeScroll } from "./scroll-motion";
 import { usePathname, useRouter } from "next/navigation";
 
 type Origin = { link: HTMLElement; y: number };
@@ -108,7 +108,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       const { link, y } = origin.current;
       origin.current = null;
       if (link.isConnected) {
-        window.scrollTo({ top: y, behavior: "instant" });
+        scrollHomeTo(y, true);
         link.focus({ preventScroll: true });
       }
     }

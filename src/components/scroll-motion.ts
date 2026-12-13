@@ -1,3 +1,4 @@
+import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -43,127 +44,119 @@ export function alignExhibition(open: () => void) {
   else open();
 }
 
+export function scrollHomeTo(top: number, immediate = false) {
+  if (homeMotion) homeMotion.moveTo(top, undefined, immediate);
+  else window.scrollTo({ top, behavior: "instant" });
+}
+
 export function bindScroll(scroller: HTMLElement) {
   const home = scroller === document.documentElement;
-  const surface = home ? window : scroller;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
   const options = { signal: events.signal, passive: true };
-  const value = { top: scroller.scrollTop };
-  let target = value.top;
   let direction = 0;
   let idle = 0;
   let touching = false;
   let armed = false;
-  let fineUntil = 0;
-  let landing: gsap.core.Tween | undefined;
-
-  const wheel = gsap.quickTo(value, "top", {
-    duration: .26,
-    // Start with a little velocity, accelerate briefly, then coast to a stop.
-    ease: (t: number) => 1 - (1 - t) ** 3 * (1 + 2 * t),
-    onUpdate: write,
-  });
-
-  function write() {
-    scroller.scrollTop = value.top;
-  }
-
-  function cancel() {
-    clearTimeout(idle);
-    armed = false;
-    landing?.kill();
-    landing = undefined;
-    if (wheel.tween.isActive()) wheel.tween.pause();
-  }
-
-  function moveTo(top: number, done?: () => void) {
-    cancel();
-    value.top = scroller.scrollTop;
-    const end = gsap.utils.clamp(0, scroller.scrollHeight - scroller.clientHeight, top);
-    const distance = Math.abs(end - value.top);
-    function finish() {
-      landing = undefined;
-      scroller.scrollTop = end;
-      ScrollTrigger.update();
-      done?.();
-    }
-    if (reduced.matches || distance < 2) return finish();
-    landing = gsap.to(value, {
-      top: end, duration: Math.min(done ? .33 : .52, .24 + distance * .00085),
-      ease: "power2.inOut", onUpdate: write, onComplete: finish,
-    });
-  }
 
   function backgroundLocked() {
     return home && document.documentElement.style.overflow === "hidden";
   }
 
+  const lenis = new Lenis({
+    wrapper: home ? window : scroller,
+    content: scroller,
+    // Read the live scroll extent as archive rows expand and pins refresh.
+    naiveDimensions: true,
+    autoRaf: false,
+    smoothWheel: true,
+    syncTouch: false,
+    allowNestedScroll: true,
+    lerp: .085,
+    virtualScroll({ event, deltaY, deltaX }) {
+      if (reduced.matches || backgroundLocked() || event.defaultPrevented) return false;
+      if (event.type !== "wheel") return false;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(deltaX) > Math.abs(deltaY)) return false;
+      if (!deltaY) return false;
+      // Shed remaining momentum immediately when the gesture reverses.
+      const sign = Math.sign(deltaY);
+      const remaining = lenis.targetScroll - lenis.animatedScroll;
+      if (remaining * sign < 0) lenis.reset();
+      direction = sign;
+      armed = true;
+      schedule();
+      return true;
+    },
+  });
+
+  function tick(seconds: number) {
+    lenis.raf(seconds * 1000);
+  }
+  gsap.ticker.add(tick);
+  lenis.on("scroll", () => {
+    ScrollTrigger.update();
+    if (armed && lenis.isScrolling === "native") {
+      direction = lenis.direction;
+      schedule();
+    }
+  });
+
+  function cancel() {
+    clearTimeout(idle);
+    armed = false;
+    lenis.reset();
+  }
+
+  function moveTo(top: number, done?: () => void, immediate = false) {
+    cancel();
+    const distance = Math.abs(top - scroller.scrollTop);
+    lenis.scrollTo(top, {
+      immediate: immediate || reduced.matches || distance < 2,
+      duration: Math.min(done ? .33 : .52, .24 + distance * .00085),
+      easing: gsap.parseEase("power2.inOut"),
+      onComplete: () => {
+        ScrollTrigger.update();
+        done?.();
+      },
+    });
+  }
+
+  function settle() {
+    if (!armed || touching || backgroundLocked()) return;
+    // Let wheel inertia run out before evaluating the existing landing zones.
+    if (Math.abs(lenis.targetScroll - lenis.animatedScroll) > 6) {
+      idle = window.setTimeout(settle, 50);
+      return;
+    }
+    armed = false;
+    const resolve = home ? homeLanding : chapterLandings.get(scroller);
+    const top = resolve?.(scroller.scrollTop, direction);
+    if (top !== undefined) moveTo(top);
+  }
+
   function schedule() {
     clearTimeout(idle);
-    if (!armed || touching || (!home && !chapterLandings.has(scroller))) return;
-    idle = window.setTimeout(() => {
-      if (backgroundLocked()) return cancel();
-      if (wheel.tween.isActive()) return schedule();
-      armed = false;
-      const resolve = home ? homeLanding : chapterLandings.get(scroller);
-      const top = resolve?.(scroller.scrollTop, direction);
-      if (top !== undefined) moveTo(top);
-    }, 145);
+    if (touching || (!home && !chapterLandings.has(scroller))) return;
+    idle = window.setTimeout(settle, 145);
   }
 
-  function onWheel(event: WheelEvent) {
-    if (reduced.matches || backgroundLocked()) return;
-    if (event.defaultPrevented) return cancel();
-    const { deltaY, deltaX, deltaMode } = event;
-    if (!deltaY || event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(deltaX) > Math.abs(deltaY)) {
+  const surface = home ? window : scroller;
+  // A browser focus change or history restore can move the native scroller mid-coast.
+  surface.addEventListener("scroll", () => {
+    if (lenis.isScrolling === "smooth" && Math.abs(lenis.actualScroll - lenis.animatedScroll) > 1) {
       cancel();
-      return;
     }
-    // Let nested editors and other independently scrollable surfaces consume their own input.
-    for (const node of event.composedPath()) {
-      if (node === scroller) break;
-      if (node instanceof HTMLElement && node.scrollHeight > node.clientHeight &&
-          /auto|scroll/.test(getComputedStyle(node).overflowY)) return cancel();
-    }
-
-    const sign = Math.sign(deltaY);
-    if (landing || sign !== direction) cancel();
-    direction = sign;
-    armed = true;
-    schedule();
-
-    // Pixel-precise gestures already have OS momentum. Only smooth coarse wheel ticks.
-    const now = performance.now();
-    if (deltaMode === 0 && (deltaX || Math.abs(deltaY) < 50 || deltaY % 10 !== 0)) fineUntil = now + 250;
-    if (now < fineUntil || !event.cancelable || deltaMode === 2) {
-      if (wheel.tween.isActive()) wheel.tween.pause();
-      return;
-    }
-    event.preventDefault();
-    const current = scroller.scrollTop;
-    const pixels = deltaMode === 1 ? deltaY * 16 : deltaY;
-    const base = wheel.tween.isActive() ? target : current;
-    const scale = chapterLandings.has(scroller) ? .76 : .9;
-    target = gsap.utils.clamp(0, scroller.scrollHeight - scroller.clientHeight, base + pixels * scale);
-    wheel(target, current);
-  }
-
-  let lastTop = value.top;
-  function onScroll() {
-    const top = scroller.scrollTop;
-    if (armed && top !== lastTop) direction = Math.sign(top - lastTop);
-    lastTop = top;
-    if (armed) schedule();
-  }
-
-  surface.addEventListener("wheel", onWheel as EventListener, { signal: events.signal, passive: false });
-  surface.addEventListener("scroll", onScroll, options);
-  surface.addEventListener("touchstart", () => { cancel(); touching = true; }, options);
-  surface.addEventListener("touchmove", () => { armed = !reduced.matches && !backgroundLocked(); }, options);
+  }, options);
+  surface.addEventListener("touchstart", () => {
+    cancel();
+    touching = true;
+  }, options);
+  surface.addEventListener("touchmove", () => {
+    armed = !reduced.matches && !backgroundLocked();
+  }, options);
   function release() {
     touching = false;
-    schedule();
+    if (armed) schedule();
   }
   surface.addEventListener("touchend", release, options);
   surface.addEventListener("touchcancel", release, options);
@@ -176,9 +169,10 @@ export function bindScroll(scroller: HTMLElement) {
   return {
     cancel, moveTo,
     destroy() {
-      cancel();
-      wheel.tween.kill();
+      clearTimeout(idle);
       events.abort();
+      gsap.ticker.remove(tick);
+      lenis.destroy();
     },
   };
 }

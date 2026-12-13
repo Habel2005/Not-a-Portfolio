@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { scrollHomeTo } from "@/components/scroll-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -139,9 +140,8 @@ export function SectionHUD() {
               <button
                 key={link.label}
                 onClick={() => {
-                  document.querySelector(link.trigger)?.scrollIntoView({
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-                  });
+                  const section = document.querySelector(link.trigger);
+                  if (section) scrollHomeTo(window.scrollY + section.getBoundingClientRect().top);
                   // Auto-close the menu when a link is clicked
                   setIsNavOpen(false); 
                 }}
