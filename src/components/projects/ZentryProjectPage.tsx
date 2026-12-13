@@ -8,6 +8,7 @@ import { ProductIntro } from "./ProductIntro";
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { chapterLandings } from "@/components/scroll-motion";
 import { useReturn } from "@/components/navigation";
 import { useRouter } from "next/navigation";
 import { X, Sun, Moon, ArrowRight, ShieldCheck } from "lucide-react";
@@ -35,27 +36,13 @@ export default function ZentryProjectPage() {
       const crossings: [number, number][] = [];
       const timeline: gsap.core.Timeline = gsap.timeline({ scrollTrigger: {
         trigger: story, scroller, start: "top top", end: "bottom bottom",
-        scrub: true, invalidateOnRefresh: true,
-        snap: {
-          inertia: false, directional: false, delay: .22,
-          duration: {min:.14,max:.38}, ease:"power2.out",
-          snapTo(progress, trigger) {
-            const total = timeline.duration();
-            const time = progress * total;
-            for (const [start, end] of crossings) {
-              if (time <= start || time >= end) continue;
-              const fraction = (time-start)/(end-start);
-              if (trigger?.direction === 1 && fraction >= .5) return end/total;
-              if (trigger?.direction === -1 && fraction <= .5) return start/total;
-            }
-            return progress;
-          },
-        },
+        scrub: .24, invalidateOnRefresh: true,
       }});
-      timeline.to(panels, { xPercent: -100, duration: 1, ease: "none" });
+      const pan = "sine.inOut";
+      timeline.to(panels, { xPercent: -100, duration: 1, ease: pan });
       crossings.push([0,timeline.duration()]);
       traceCall(timeline, story.querySelector("[data-exhibit]")!);
-      timeline.to(panels, { xPercent: -200, duration: 1, ease: "power1.inOut" }, "+=.5");
+      timeline.to(panels, { xPercent: -200, duration: 1, ease: pan }, "+=.5");
       crossings.push([timeline.duration()-1,timeline.duration()]);
       timeline.from(story.querySelectorAll("[data-decision]"), {
         y: 22, opacity: .2, duration: .55, stagger: .16,
@@ -63,7 +50,22 @@ export default function ZentryProjectPage() {
       timeline.fromTo(story.querySelectorAll("[data-choice]"), {
         strokeDasharray: 1, strokeDashoffset: 1,
       }, { strokeDashoffset: 0, stagger: .15, duration: .55 }, "-=.85");
-      return () => { delete story.dataset.enhanced; };
+      // Land only on the two panel crossings. The call itself is continuously scrubbed.
+      chapterLandings.set(scroller, (position, direction) => {
+        const { start, end } = timeline.scrollTrigger!;
+        const pixelsPerSecond = (end - start) / timeline.duration();
+        const time = (position - start) / pixelsPerSecond;
+        for (const [from, to] of crossings) {
+          if (time <= from || time >= to) continue;
+          const midpoint = (from + to) / 2;
+          if (direction > 0 && time >= midpoint) return start + to * pixelsPerSecond;
+          if (direction < 0 && time <= midpoint) return start + from * pixelsPerSecond;
+        }
+      });
+      return () => {
+        chapterLandings.delete(scroller);
+        delete story.dataset.enhanced;
+      };
     });
     return () => media.revert();
   }, []);

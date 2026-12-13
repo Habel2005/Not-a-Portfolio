@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { bindHomeScroll } from "@/components/scroll-motion";
 import { Hero } from "@/components/portfolio/hero";
 import { ProjectMatrix } from "@/components/portfolio/project-matrix";
 import { StudioNarrative } from "@/components/portfolio/studio-narrative";
@@ -55,8 +56,7 @@ export default function Home() {
       ScrollTrigger.create({
         trigger: "#hero",
         start: "top top",
-        endTrigger: "#archive",
-        end: "top top",
+        end: () => "+=" + document.getElementById("hero")!.offsetHeight,
         pin: true,
         pinSpacing: false, // Magic property: lets next section overlap
       });
@@ -75,7 +75,7 @@ export default function Home() {
 
       // 3. Clip-Path Expansion on the Archive
       gsap.fromTo(
-        "#archive",
+        "#archive-window",
         {
           clipPath: "inset(15% 10% 15% 10% round 24px)", // Starts as a window
         },
@@ -100,7 +100,8 @@ export default function Home() {
         onComplete: () => setIsBooting(false),
       });
     });
-    return () => ctx.revert();
+    const release = bindHomeScroll();
+    return () => { release(); ctx.revert(); };
   }, []);
 
   return (
@@ -141,24 +142,23 @@ export default function Home() {
       <CustomCursor />
       <SectionHUD />
 
-      {/* We need the Hero to have no z-index clipping, so we keep it simple here */}
-      <section id="hero" className="min-h-screen">
-        <Hero />
-      </section>
+      <div className="bg-[#f9f8f5]">
+        <section id="hero" className="min-h-screen">
+          <Hero />
+        </section>
 
-      {/* CRITICAL: Changed from bg-transparent to bg-[#050505] to block out the hero beneath it */}
-      <section
-        id="archive"
-        className="relative h-screen overflow-hidden bg-[#050505]"
-      >
-        <div className="absolute top-12 left-12 z-20 pointer-events-none">
-          <div className="text-metadata opacity-40">01 / The Archive</div>
-          <h2 className="text-4xl font-headline font-bold text-white uppercase tracking-tighter">
-            Spatial Shards
-          </h2>
-        </div>
-        <ProjectMatrix />
-      </section>
+        <section id="archive" className="relative h-screen">
+          <div id="archive-window" className="absolute inset-0 isolate overflow-hidden bg-[#050505]">
+            <div className="absolute top-12 left-12 z-20 pointer-events-none">
+              <div className="text-metadata opacity-40">01 / The Archive</div>
+              <h2 className="text-4xl font-headline font-bold text-white uppercase tracking-tighter">
+                Spatial Shards
+              </h2>
+            </div>
+            <ProjectMatrix />
+          </div>
+        </section>
+      </div>
 
       <section id="narrative" className="min-h-screen">
         <StudioNarrative />

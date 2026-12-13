@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useNavigation } from "@/components/navigation";
+import { alignExhibition } from "@/components/scroll-motion";
 import Link from "next/link";
 import type { exhibition } from "./exhibits/scene";
 import { projects } from "./exhibits/projects";
@@ -68,6 +69,7 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
           fail,
           setActive,
           setIndex,
+          (i) => alignExhibition(() => scene.current?.open(i)),
           (i) => open("/projects/" + projects[i].id, host.current!.parentElement!.querySelectorAll("a")[i]),
         );
         scene.current.route(currentPath.current === "/");
@@ -149,8 +151,11 @@ export function ProjectMatrix({ onLoaded }: { onLoaded?: () => void }) {
               )
                 return;
               e.preventDefault();
-              if (scene.current) scene.current.open(i);
-              else open("/projects/" + p.id, e.currentTarget);
+              const link = e.currentTarget;
+              alignExhibition(() => {
+                if (scene.current) scene.current.open(i);
+                else open("/projects/" + p.id, link);
+              });
             }}
           >
             <span data-label className="flex items-center gap-2 font-headline font-bold uppercase tracking-tighter">

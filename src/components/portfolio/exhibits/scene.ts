@@ -29,6 +29,7 @@ export function exhibition(
   fallback: () => void,
   highlight: (i: number) => void,
   change: (i: number) => void,
+  select: (i: number) => void,
   navigate: (i: number) => void,
 ) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
@@ -317,7 +318,10 @@ export function exhibition(
       const dx = e.clientX - start;
       start = null;
       if (mobile && Math.abs(dx) > 36) choose(current - Math.sign(dx));
-      else if (Math.abs(dx) < 12) open(hit(e));
+      else if (Math.abs(dx) < 12) {
+        const index = hit(e);
+        if (index >= 0) select(index);
+      }
     },
     options,
   );

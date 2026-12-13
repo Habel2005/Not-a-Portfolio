@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useTransition, type ReactNode } from "react";
+import { bindScroll, stopHomeScroll } from "./scroll-motion";
 import { usePathname, useRouter } from "next/navigation";
 
 type Origin = { link: HTMLElement; y: number };
@@ -117,6 +118,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     if (busy.current) return;
     reset();
     returning.current.forEach(animation => animation.cancel());
+    stopHomeScroll();
     busy.current = true;
     origin.current = { link, y: scrollY };
     if (!reduced()) {
@@ -150,6 +152,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     const preview = page.querySelector<HTMLElement>("[data-preview]");
     const overflow = root.style.overflow;
     if (home) {
+      stopHomeScroll();
       home.inert = true;
       root.style.overflow = "hidden";
       page.focus({ preventScroll: true });
@@ -226,13 +229,21 @@ export function Destination({ children, modal = false }: { children: ReactNode; 
   const ref = useRef<HTMLDivElement>(null);
   const goBack = useReturn();
   const { ready } = useNavigation();
-  useLayoutEffect(() => ready(ref.current!, modal), [ready, modal]);
+  useLayoutEffect(() => {
+    const page = ref.current!;
+    const cleanup = ready(page, modal);
+    const motion = bindScroll(page.querySelector("main")!);
+    return () => {
+      motion.destroy();
+      cleanup();
+    };
+  }, [ready, modal]);
   return (
     <div ref={ref} id={modal ? "modal-scroller" : undefined} tabIndex={-1}
       onKeyDown={event => { if (event.key === "Escape" && modal) goBack(); }}
       role={modal ? "dialog" : undefined} aria-modal={modal || undefined}
       aria-labelledby="detail-heading"
-      className="fixed inset-0 z-[100] overflow-hidden bg-[#050505] outline-none">
+      className="fixed inset-0 z-[100] overflow-hidden bg-[#050505] outline-none [&_main]:overscroll-y-contain">
       {children}
     </div>
   );

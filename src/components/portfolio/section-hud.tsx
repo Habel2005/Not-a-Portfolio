@@ -140,7 +140,7 @@ export function SectionHUD() {
                 key={link.label}
                 onClick={() => {
                   document.querySelector(link.trigger)?.scrollIntoView({
-                    behavior: 'smooth'
+                    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
                   });
                   // Auto-close the menu when a link is clicked
                   setIsNavOpen(false); 
